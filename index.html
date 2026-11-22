@@ -423,6 +423,7 @@ async function load(){
   }
   await migrateLegacyPhotos();
   ensureLowRowDevice();
+  ensureShoulderV92Devices();
   // Zielbereiche werden dynamisch anhand der Gerätenamen angewendet. Keine historischen Daten überschreiben.
   applyV52HiddenMigration();
   renderStats();
@@ -434,6 +435,35 @@ function ensureLowRowDevice(){
   if(state.devices.some(d=>/^(?:low[ -]?row|low[ -]?row[ -]?maschine|low[ -]?row[ -]?rudern|tiefes rudern)(?:\s*\(.*\))?$/i.test(String(d.name||"").trim())))return;
   state.devices.push({id:uid(),name:"Low Row",muscle:"Rücken",weight:20,step:2.5,sets:4,reps:8,notes:"Hebelgeführtes Rudern mit Brustpolster. Arbeitsgewicht individuell einstellen; Aufwärmsatz mit 50 %.",logs:[],photo:"",hasPhoto:false});
   persist();
+}
+function ensureShoulderV92Devices(){
+  if(!state || !Array.isArray(state.devices))return;
+  const defs=[
+    {name:"Kurzhantel-Shrugs",weight:12.5,step:2.5,reps:12,sets:4,notes:"Schulterheben mit zwei Kurzhanteln. Arme gestreckt halten und Schultern kontrolliert anheben und absenken."},
+    {name:"Seitheben Local Fit",weight:5,step:2.5,reps:8,sets:4,notes:"Wandmontiertes Local-Fit-Hebelgerät zum seitlichen Schulterheben. Gewicht und Wiederholungen individuell erfassen."}
+  ];
+  let changed=false;
+  for(const x of defs){
+    const match=x.name.startsWith("Kurzhantel")?/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln)$/i:/^(?:seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i;
+    if(state.devices.some(d=>match.test(String(d.name||"").trim())))continue;
+    state.devices.push({id:uid(),name:x.name,muscle:"Schultern",weight:x.weight,step:x.step,sets:x.sets,reps:x.reps,notes:x.notes,logs:[],photo:"",hasPhoto:false});changed=true;
+  }
+  for(const d of state.devices){
+    if(/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln)$/i.test(String(d.name||"").trim()) && d.notes==="Schulterheben mit zwei Kurzhanteln; 12,5 kg je Hand. 3 Arbeitssätze à 12 Wiederholungen. Aufwärmsatz 50 % je Hantel."){d.notes=defs[0].notes;changed=true}
+    if(/^(?:seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i.test(String(d.name||"").trim()) && d.notes==="Wandmontiertes Local-Fit-Hebelgerät. Gewichte als Gesamt-Zusatzgewicht beider Seiten: Satz 1–3 je 2,5 kg pro Seite (5 kg gesamt); Satz 4 je 3,75 kg pro Seite (7,5 kg gesamt)."){d.notes=defs[1].notes;changed=true}
+  }
+  if(changed)persist();
+}
+function isLocalFit(d){return /seitheben.*local[ -]?fit|local[ -]?fit.*seitheben/i.test(d.name||"")}
+function exerciseSetCount(d){return TRAINING_SETS}
+function exerciseDefaultWeights(d){return null}
+function askTrainingNote(d){
+  const previous=(d.logs||[]).find(x=>typeof x.trainingNote==="string"&&x.trainingNote.trim());
+  return prompt("📝 Trainingsnotiz (freiwillig)\nZum Beispiel: Noch nicht erhöhen\n\nLetzte Notiz: "+(previous?previous.trainingNote:"keine")+"\n\nLeerlassen = ohne Notiz speichern","");
+}
+function lastTrainingNote(d){
+ const x=(d.logs||[]).find(l=>l.trainingNote&&l.trainingNote.trim());
+ return x?`<div class="prBox" style="margin-top:9px">📝 Letzte Trainingsnotiz: ${esc(x.trainingNote)}</div>`:"";
 }
 const TARGET_EIGHT_MIGRATION="fitnessbegleiter_target8_v1";
 function migrateTargetEight(){
@@ -692,6 +722,8 @@ function muscleInfo(d){
     [/^hip (?:abduktion|abduction)(?: \/ nach außen)?$/,()=>{subtitle="Abduktion · seitliches Gesäß";M("abductors","Abduktoren / Gluteus medius");S("glutes","Gesäß");}],
     [/^glute isolator$/,()=>{subtitle="Hüftstreckung · Gesäß";M("glutes","Gesäßmuskulatur");S("hamstrings","Beinbeuger");}],
     [/^seated cable row$/,()=>{subtitle="Kabelrudern · mittlerer Rücken";M("midback","mittlerer Rücken");S("lats","Latissimus");S("reardelts","hintere Schulter");S("biceps","Bizeps");}],
+    [/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln)$/,()=>{subtitle="Kurzhantel-Shrugs · oberer Trapezmuskel";M("upperback","Oberer Trapezmuskel (Nackenmuskel)");S("midback","Schulterblattheber (Levator scapulae)");}],
+    [/^(?:seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/,()=>{subtitle="Seitheben · seitlicher Deltamuskel";M("sidedelts","Seitlicher Deltamuskel");S("upperback","Oberer Trapezmuskel (unterstützend)");S("rotatorcuff","Rotatorenmanschette (stabilisierend)");}],
     [/^shoulder press$/,()=>{subtitle="Schulterdrücken · Schulter";M("frontdelts","vordere / seitliche Schulter");S("triceps","Trizeps");}],
     [/^prone leg curl$/,()=>{subtitle="Beinbeuger · hinterer Oberschenkel";M("hamstrings","Beinbeuger");S("calves","Waden");}],
     [/^rear delt pec fly$/,()=>{subtitle="Butterfly · Brust";M("chest","Brustmuskulatur");S("frontdelts","vordere Schulter");}]
@@ -765,6 +797,8 @@ function muscleSvgLegacy(info){
 function muscleSvg(info,d){
   const n=((d&&d.name)||"").trim().toLowerCase();
   const files={
+    "kurzhantel-shrugs":"kurzhantel-shrugs.png",
+    "seitheben local fit":"seitheben-local-fit.png",
     "low row":"low-row.png",
     "low-row":"low-row.png",
     "low row maschine":"low-row.png",
@@ -821,13 +855,14 @@ function openMuscles(id,from="detail"){
   $("muscleTitle").textContent=`Trainierte Muskeln – ${d.name}`;
   $("muscleTitle").insertAdjacentHTML("beforeend",`<small class="muscleSubtitle">${info.subtitle}</small>`);
   const isLegPress=/beinpresse|leg[ -]?press/i.test(d.name||"");
+  const shoulderInfo=/kurzhantel[ -]?shrugs/i.test(d.name||"")?`<div class="muscleInfo"><b>Kurzhantel-Shrugs – Ausführung</b><ol><li>Aufrecht stehen, je eine Hantel seitlich am Körper halten.</li><li>Arme lang lassen und die Schultern kontrolliert senkrecht zu den Ohren heben.</li><li>Oben kurz halten, ohne Kopf oder Oberkörper vorzuschieben.</li><li>Schultern langsam senken; nicht kreisen und keinen Schwung nehmen.</li></ol><b>Hinweis</b><div>Gewicht und Wiederholungen im Training individuell eintragen.</div></div>`:/seitheben.*local[ -]?fit/i.test(d.name||"")?`<div class="muscleInfo"><b>Local-Fit-Seitheben – Ausführung</b><ol><li>Mittig und stabil vor dem wandmontierten Gerät stehen und die Griffe umfassen.</li><li>Arme kontrolliert seitlich anheben, ohne den Oberkörper mitzuschwingen.</li><li>Bis etwa Schulterhöhe führen, Schultern nicht hochziehen.</li><li>Hebel langsam und kontrolliert absenken.</li></ol><b>Hinweis</b><div>Gewicht und Wiederholungen im Training individuell eintragen. Zusatzgewicht pro Seite beachten.</div></div>`:"";
   const lowRowInfo=/low[ -]?row|tiefes rudern/i.test(d.name||"")?`<div class="muscleInfo"><b>Low Row – Ausführung</b><ol><li>Sitz so einstellen, dass das Brustpolster den Oberkörper stabil stützt. Füße fest abstellen und Griffe greifen.</li><li>Schultern tief halten und die Griffe kontrolliert Richtung Rumpf ziehen; Ellenbogen nah am Körper führen.</li><li>Schulterblätter am Ende sanft zusammenführen und die Spannung kurz halten.</li><li>Arme langsam wieder nach vorn führen, ohne den Oberkörper vom Polster zu lösen.</li></ol><b>Techniktipps</b><div>Brust am Polster lassen, nicht mit dem Rücken schwingen. Beide Hebelarme gleichmäßig bewegen; Handgelenke möglichst neutral halten.</div><br><b>Belastung</b><div>Aufwärmsatz mit 50 % des Arbeitsgewichts; anschließend drei Arbeitssätze mit 8–12 Wiederholungen. Das tatsächliche Arbeitsgewicht am Gerät ermitteln; 20 kg sind nur ein editierbarer Startwert.</div></div>`:"";
   const legPressInfo=isLegPress?`<div class="muscleInfo"><b>Beinpresse – Ausführung</b><ol><li>Sitz und Rückenlehne einstellen; Rücken und Becken bleiben an der Lehne.</li><li>Füße etwa schulterbreit auf die Plattform stellen, Knie in Richtung der Zehen ausrichten.</li><li>Gewicht kontrolliert absenken, nur so tief wie das Becken stabil bleibt.</li><li>Plattform gleichmäßig wegdrücken, Knie oben nicht ruckartig durchstrecken.</li></ol><b>Techniktipps</b><div>Fersen auf der Plattform lassen, Knie nicht nach innen fallen lassen und keinen Schwung nutzen. Bewegungstiefe an Gerät und Beweglichkeit anpassen.</div><br><b>Belastung</b><div>Aufwärmsatz mit 50 % des eingetragenen Arbeitsgewichts; danach drei Arbeitssätze. Weitere Arbeitssätze sind bei Bedarf hinzufügbar.</div></div>`:"";
   $("muscleBody").innerHTML=`<div class="muscleStage">${muscleSvg(info,d)}
       <div class="muscleColorKey"><span><i class="keyMain"></i> Hauptmuskel</span><span><i class="keySec"></i> unterstützend</span></div>
     </div>
     <div class="muscleInfo"><b>Hauptmuskel</b><div>${info.main.map(x=>x.label).join("<br>")}</div>
-    ${info.secondary.length?`<br><b class="secondaryMuscle">Unterstützende Muskeln</b><div>${info.secondary.map(x=>x.label).join("<br>")}</div>`:""}</div>${legPressInfo}${lowRowInfo}`;
+    ${info.secondary.length?`<br><b class="secondaryMuscle">Unterstützende Muskeln</b><div>${info.secondary.map(x=>x.label).join("<br>")}</div>`:""}</div>${legPressInfo}${lowRowInfo}${shoulderInfo}`;
   $("muscleView").style.display="block";
   document.body.style.overflow="hidden";
 }
@@ -1257,7 +1292,7 @@ async function showDevice(id){
       ? `Nächstes Ziel: ${fmt(Number(d.weight)+Number(d.step))} kg`
       : `Gewicht halten: ${fmt(d.weight)} kg`;
 
-  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${setDetailText(x,d)}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
+  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${setDetailText(x,d)}${x.trainingNote?`<br>📝 ${esc(x.trainingNote)}`:""}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
   const latestLog=d.logs.length?historyRow(d.logs[0],0):"Noch kein Training gespeichert.";
   const olderLogs=d.logs.length>1?d.logs.slice(1).map((x,i)=>historyRow(x,i+1)).join(""):"";
 
@@ -1265,7 +1300,7 @@ async function showDevice(id){
     <div class="deviceHead">
       <div>
         <div class="title">${esc(d.name)}</div>
-        <div class="meta">${esc(d.muscle)} · Ziel ${TRAINING_SETS} × ${targetLabel(d)} · +${fmt(d.step)} kg</div>
+        <div class="meta">${esc(d.muscle)} · Ziel ${exerciseSetCount(d)-1} × ${targetLabel(d)} · +${fmt(d.step)} kg</div>
         <div class="prBox">🏆 Bestleistung: ${fmt(bestWeight(d))} kg</div>
       </div>
       <div data-photo-slot="${d.id}"><div class="placeholder">${d.hasPhoto?"Foto<br>wird geladen":"Foto<br>folgt"}</div></div>
@@ -1274,6 +1309,7 @@ async function showDevice(id){
     <div class="weight">${fmt(d.weight)} kg</div>
     <div class="small">aktuelles Arbeitsgewicht</div>
     ${adviceHtml(d)}
+    ${lastTrainingNote(d)}
     <button class="muscleBtn" id="showMuscles">🧍 Muskeln anzeigen</button>
 
     ${planEntryMode?`<div class="prBox" style="margin-top:12px">🗓️ Aktueller Trainingsplan · Nach dem Speichern geht es automatisch zurück zu den übrigen Geräten.</div>`:""}
@@ -1281,7 +1317,7 @@ async function showDevice(id){
     <div class="grid">
       <div>
         <label>Sätze</label>
-        <input id="s_${d.id}" type="number" inputmode="numeric" value="${TRAINING_SETS}" readonly>
+        <input id="s_${d.id}" type="number" inputmode="numeric" value="${exerciseSetCount(d)}" readonly>
       </div>
       <div>
         <label>Ziel-Wiederholungen</label>
@@ -1289,7 +1325,7 @@ async function showDevice(id){
       </div>
     </div>
     <label>Gewicht & Wiederholungen je Satz</label>
-    <div id="detailTrainingSets">${setInputsHtml("sr_"+d.id,TRAINING_SETS,d.reps,null,"sw_"+d.id,null,d.weight)}</div>
+    <div id="detailTrainingSets">${setInputsHtml("sr_"+d.id,exerciseSetCount(d),d.reps,null,"sw_"+d.id,exerciseDefaultWeights(d),d.weight)}</div>
     <button class="secondary full" type="button" id="addDetailSet">＋ Weiteren Arbeitssatz hinzufügen</button>
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("detail")}
     <button class="full" id="saveTraining">Training speichern</button>
@@ -1411,6 +1447,8 @@ function saveTraining(id){
   const r=Math.min(...setReps);
   const old=d.weight;
   const top=Math.max(...setWeights,0);
+  const trainingNote=askTrainingNote(d);
+  if(trainingNote===null)return;
 
   d.weight=top;
   d.logs.unshift({
@@ -1422,6 +1460,7 @@ function saveTraining(id){
     setReps:setReps,
     setWeights:setWeights,
     warmupFirst:true,
+    trainingNote:trainingNote.trim(),
     success:progressionCheck(d,{setWeights,setReps,weight:top}),
     up:top>old
   });
@@ -1501,14 +1540,15 @@ function showWorkoutStep(){
       ${last?`Letztes Training: ${setDetailText(last,d)}`:"Noch kein Training gespeichert."}
     </div>
     ${adviceHtml(d)}
+    ${lastTrainingNote(d)}
     <button class="muscleBtn" id="woMuscles">🧍 Muskeln anzeigen</button>
 
     <div class="grid" style="margin-top:14px">
-      <div><label style="color:#d1d5db">Sätze</label><input type="number" value="${TRAINING_SETS}" readonly></div>
+      <div><label style="color:#d1d5db">Sätze</label><input type="number" value="${exerciseSetCount(d)}" readonly></div>
       <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input type="number" value="${targetLabel(d)}" readonly></div>
     </div>
     <label style="color:#d1d5db">Gewicht & Wiederholungen je Satz</label>
-    <div id="workoutTrainingSets">${setInputsHtml("woRep",TRAINING_SETS,d.reps,null,"woWeight",null,d.weight)}</div>
+    <div id="workoutTrainingSets">${setInputsHtml("woRep",exerciseSetCount(d),d.reps,null,"woWeight",exerciseDefaultWeights(d),d.weight)}</div>
     <button class="secondary full" type="button" id="addWorkoutSet">＋ Weiteren Arbeitssatz hinzufügen</button>
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("workout")}
     <button class="full" id="woSave">Speichern & weiter</button>
@@ -1529,6 +1569,8 @@ function showWorkoutStep(){
     const r=Math.min(...setReps);
     const old=d.weight;
     const top=Math.max(...setWeights,0);
+    const trainingNote=askTrainingNote(d);
+    if(trainingNote===null)return;
     d.weight=top;
     d.logs.unshift({
       date:new Date().toISOString(),
@@ -1539,6 +1581,7 @@ function showWorkoutStep(){
       setReps:setReps,
       setWeights:setWeights,
       warmupFirst:true,
+      trainingNote:trainingNote.trim(),
       success:progressionCheck(d,{setWeights,setReps,weight:top}),
       up:top>old
     });
