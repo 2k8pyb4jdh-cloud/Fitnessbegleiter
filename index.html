@@ -241,7 +241,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.2.3</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.2.5</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -1077,13 +1077,20 @@ let plannerDate=dateKey(new Date(Date.now()+86400000));
 let plannerGroups=[];
 let plannerChosen=[];
 {const initial=getCustomPlan(plannerDate);if(initial){plannerGroups=[...(initial.groups||[])];plannerChosen=[...(initial.deviceIds||[])]}}
+function plannerPrimaryGroup(d){
+ const n=String(d.name||'').trim();
+ if(/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln|seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i.test(n))return "Schultern";
+ const main=muscleInfo(d).main.map(x=>x.id);
+ return BODY_GROUPS.slice(0,-1).find(g=>(GROUP_MUSCLES[g]||[]).some(id=>main.includes(id))) ||
+  ({Brust:"Brust",Rücken:"Rücken",Schultern:"Schultern",Beine:"Beine",Arme:"Bizeps"}[d.muscle]||"Weitere Übungen");
+}
 function plannerCandidates(){
  const all=activeDevices();
- return all.filter(d=>plannerGroups.some(g=>bodyPartMatches(d,g))).map(d=>{
-  const info=muscleInfo(d),m=info.main.map(x=>x.id),b=info.secondary.map(x=>x.id);
-  const primary=plannerGroups.filter(g=>(GROUP_MUSCLES[g]||[]).some(id=>m.includes(id)));
-  const secondary=plannerGroups.filter(g=>(GROUP_MUSCLES[g]||[]).some(id=>b.includes(id)));
-  const score=primary.length*100+secondary.length*35+devicePlanScore(d);
+ return all.filter(d=>plannerGroups.includes(plannerPrimaryGroup(d))).map(d=>{
+  const info=muscleInfo(d),main=info.main.map(x=>x.id),secondaryIds=info.secondary.map(x=>x.id);
+  const primary=[plannerPrimaryGroup(d)];
+  const secondary=BODY_GROUPS.slice(0,-1).filter(g=>g!==primary[0]&&(GROUP_MUSCLES[g]||[]).some(id=>secondaryIds.includes(id)));
+  const score=100+secondary.length*10+devicePlanScore(d);
   return {d,primary,secondary,score};
  }).sort((a,b)=>b.score-a.score);
 }
