@@ -241,7 +241,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.2.5</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.3</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -424,11 +424,19 @@ async function load(){
   await migrateLegacyPhotos();
   ensureLowRowDevice();
   ensureShoulderV92Devices();
+  ensureReverseFlyDevice();
   // Zielbereiche werden dynamisch anhand der Gerätenamen angewendet. Keine historischen Daten überschreiben.
   applyV52HiddenMigration();
   renderStats();
   showHome();
 }
+function ensureReverseFlyDevice(){
+  if(!state || !Array.isArray(state.devices))return;
+  if(state.devices.some(d=>isReverseFly(d)))return;
+  state.devices.push({id:uid(),name:"Rear Delt Pec Fly – Reverse",muscle:"Schultern",weight:5,step:2.5,sets:4,reps:12,notes:"Reverse Butterfly: Brust zum Polster, Griffe auf Schulterhöhe, Arme leicht gebeugt seitlich nach hinten führen.",logs:[],photo:"",hasPhoto:false});
+  persist();
+}
+function isReverseFly(d){return /^(?:rear delt pec fly\s*[-–—]\s*reverse|reverse butterfly|rear delt fly|reverse fly)$/i.test(String(d.name||"").trim())}
 function ensureLowRowDevice(){
   // Existing workout history and device settings are never overwritten.
   if(!state || !Array.isArray(state.devices))return;
@@ -598,7 +606,7 @@ function buildAnalysisPrompt(){
     "Kein pauschales Erhöhen von Satzanzahl, Gewicht und Intensität gleichzeitig. Keine unnötigen zusätzlichen Arbeitssätze empfehlen. Technik und 1–2 Wiederholungen in Reserve beachten.",
     "Schließe mit einer kompakten Bewertung dieses Trainingstages und 3 konkreten Prioritäten.",
     "Erfinde keine früheren Leistungen, Plateaus oder Trends, da keine früheren Trainingstage mitgeliefert werden.",
-    "Rear Delt Pec Fly wird hier ausschließlich als Butterfly für die Brust genutzt. Ordne es der Brust zu und berücksichtige die Vorermüdung durch andere Brustübungen.",
+    "Rear Delt Pec Fly ohne Reverse-Zusatz ist Butterfly für die Brust. Rear Delt Pec Fly – Reverse ist eine separate Übung für die hintere Schulter mit unterstützendem mittlerem Rücken. Berücksichtige die jeweilige Vorermüdung.",
     "WICHTIG: Die Einträge sind chronologisch nach dem Zeitpunkt des Speicherns sortiert. Berücksichtige die Reihenfolge, Vorermüdung derselben oder mitarbeitender Muskelgruppen und zeitliche Abstände bei der Bewertung.",
     "Wenn etwa nach zwei Brustübungen eine dritte Brustübung schwächer ausfällt, nenne lokale Muskelermüdung als plausible Erklärung, nicht als gesicherte Ursache. Beachte unterschiedliche Übungen, Gewichte, Aufwärmsätze und fehlende Pauseninformationen.",
     "Die Uhrzeit ist der Speicherzeitpunkt der Übung, nicht zwingend deren Beginn. Keine exakten Satzpausen oder Ausführungsdauern daraus ableiten.",
@@ -657,7 +665,7 @@ let muscleReturn="detail";
 const TARGET_RANGES=[
  [/^bankdrücken$/,6,10],[/^schrägbankdrücken$/,6,10],
  [/^shoulder press$/,8,12],[/^(?:full?down|pulldown) machine$/,8,12],
- [/^seated cable row$/,8,12],[/^rear delt pec fly$/,12,15],
+ [/^seated cable row$/,8,12],[/^rear delt pec fly$/,12,15],[/^rear delt pec fly\s*[-–—]\s*reverse$/,12,15],
  [/^bizeps(?: \(kabelzug\))?$/,8,12],[/^trizeps(?: \(kabelzug\))?$/,8,12],
  [/^legs extensions$/,10,15],[/^prone leg curl$/,10,15],
  [/^glute isolator$/,10,15],[/^hip adduktion(?: \/ nach innen)?$/,12,15],
@@ -729,6 +737,7 @@ function muscleInfo(d){
     [/^rear delt pec fly$/,()=>{subtitle="Butterfly · Brust";M("chest","Brustmuskulatur");S("frontdelts","vordere Schulter");}]
   ];
 
+  if(isReverseFly(d)){M("reardelts","Hinterer Deltamuskel");S("midback","Rautenmuskeln und mittlerer Trapezmuskel");return {main,secondary,subtitle:"Reverse Butterfly · hintere Schulter"};}
   let hit=false;
   for(const [rx,fn] of exact){if(rx.test(n)){fn();hit=true;break;}}
   if(!hit){
@@ -841,7 +850,7 @@ function muscleSvg(info,d){
     "cable rotation":"cable-rotation.png",
     "hip adduktion":"hip-adduktion.png"
   };
-  const file=files[n] || (/low[ -]?row|tiefes rudern/i.test(n) ? "low-row.png" : /beinpresse|leg[ -]?press/i.test(n) ? "beinpresse.png" : /hack[ -]?squat|hackenschmidt/i.test(n) ? "hack-squat.png" : /klimm|pull[ -]?up/i.test(n) ? "klimmzuege.png" : null);
+  const file=(isReverseFly(d||{}) ? "rear-delt-pec-fly-reverse.png" : files[n]) || (/low[ -]?row|tiefes rudern/i.test(n) ? "low-row.png" : /beinpresse|leg[ -]?press/i.test(n) ? "beinpresse.png" : /hack[ -]?squat|hackenschmidt/i.test(n) ? "hack-squat.png" : /klimm|pull[ -]?up/i.test(n) ? "klimmzuege.png" : null);
   if(!file) return `<div class="muscleAtlasFallback">${muscleSvgLegacy(info)}</div>`;
   return `<div class="singleMuscleCard">
     <img class="singleMuscleImage" src="assets/muscles/${file}" alt="Trainierte Muskeln – ${esc((d&&d.name)||"Gerät")}">
@@ -855,6 +864,7 @@ function openMuscles(id,from="detail"){
   $("muscleTitle").textContent=`Trainierte Muskeln – ${d.name}`;
   $("muscleTitle").insertAdjacentHTML("beforeend",`<small class="muscleSubtitle">${info.subtitle}</small>`);
   const isLegPress=/beinpresse|leg[ -]?press/i.test(d.name||"");
+  const reverseInfo=isReverseFly(d)?`<div class="muscleInfo"><b>Reverse Butterfly – Ausführung</b><ol><li>Gerät auf Reverse-Position einstellen. Sitzhöhe so wählen, dass die Griffe etwa auf Schulterhöhe liegen.</li><li>Mit der Brust am Polster sitzen, Ellenbogen leicht beugen.</li><li>Arme kontrolliert seitlich nach hinten führen, ohne Schwung oder Hochziehen der Schultern.</li><li>Langsam zurückführen, Ellenbogenwinkel möglichst konstant halten.</li></ol><b>Hinweis</b><div>Nur im schmerzfreien Bewegungsbereich trainieren. Gewicht individuell wählen.</div></div>`:"";
   const shoulderInfo=/kurzhantel[ -]?shrugs/i.test(d.name||"")?`<div class="muscleInfo"><b>Kurzhantel-Shrugs – Ausführung</b><ol><li>Aufrecht stehen, je eine Hantel seitlich am Körper halten.</li><li>Arme lang lassen und die Schultern kontrolliert senkrecht zu den Ohren heben.</li><li>Oben kurz halten, ohne Kopf oder Oberkörper vorzuschieben.</li><li>Schultern langsam senken; nicht kreisen und keinen Schwung nehmen.</li></ol><b>Hinweis</b><div>Gewicht und Wiederholungen im Training individuell eintragen.</div></div>`:/seitheben.*local[ -]?fit/i.test(d.name||"")?`<div class="muscleInfo"><b>Local-Fit-Seitheben – Ausführung</b><ol><li>Mittig und stabil vor dem wandmontierten Gerät stehen und die Griffe umfassen.</li><li>Arme kontrolliert seitlich anheben, ohne den Oberkörper mitzuschwingen.</li><li>Bis etwa Schulterhöhe führen, Schultern nicht hochziehen.</li><li>Hebel langsam und kontrolliert absenken.</li></ol><b>Hinweis</b><div>Gewicht und Wiederholungen im Training individuell eintragen. Zusatzgewicht pro Seite beachten.</div></div>`:"";
   const lowRowInfo=/low[ -]?row|tiefes rudern/i.test(d.name||"")?`<div class="muscleInfo"><b>Low Row – Ausführung</b><ol><li>Sitz so einstellen, dass das Brustpolster den Oberkörper stabil stützt. Füße fest abstellen und Griffe greifen.</li><li>Schultern tief halten und die Griffe kontrolliert Richtung Rumpf ziehen; Ellenbogen nah am Körper führen.</li><li>Schulterblätter am Ende sanft zusammenführen und die Spannung kurz halten.</li><li>Arme langsam wieder nach vorn führen, ohne den Oberkörper vom Polster zu lösen.</li></ol><b>Techniktipps</b><div>Brust am Polster lassen, nicht mit dem Rücken schwingen. Beide Hebelarme gleichmäßig bewegen; Handgelenke möglichst neutral halten.</div><br><b>Belastung</b><div>Aufwärmsatz mit 50 % des Arbeitsgewichts; anschließend drei Arbeitssätze mit 8–12 Wiederholungen. Das tatsächliche Arbeitsgewicht am Gerät ermitteln; 20 kg sind nur ein editierbarer Startwert.</div></div>`:"";
   const legPressInfo=isLegPress?`<div class="muscleInfo"><b>Beinpresse – Ausführung</b><ol><li>Sitz und Rückenlehne einstellen; Rücken und Becken bleiben an der Lehne.</li><li>Füße etwa schulterbreit auf die Plattform stellen, Knie in Richtung der Zehen ausrichten.</li><li>Gewicht kontrolliert absenken, nur so tief wie das Becken stabil bleibt.</li><li>Plattform gleichmäßig wegdrücken, Knie oben nicht ruckartig durchstrecken.</li></ol><b>Techniktipps</b><div>Fersen auf der Plattform lassen, Knie nicht nach innen fallen lassen und keinen Schwung nutzen. Bewegungstiefe an Gerät und Beweglichkeit anpassen.</div><br><b>Belastung</b><div>Aufwärmsatz mit 50 % des eingetragenen Arbeitsgewichts; danach drei Arbeitssätze. Weitere Arbeitssätze sind bei Bedarf hinzufügbar.</div></div>`:"";
@@ -862,7 +872,7 @@ function openMuscles(id,from="detail"){
       <div class="muscleColorKey"><span><i class="keyMain"></i> Hauptmuskel</span><span><i class="keySec"></i> unterstützend</span></div>
     </div>
     <div class="muscleInfo"><b>Hauptmuskel</b><div>${info.main.map(x=>x.label).join("<br>")}</div>
-    ${info.secondary.length?`<br><b class="secondaryMuscle">Unterstützende Muskeln</b><div>${info.secondary.map(x=>x.label).join("<br>")}</div>`:""}</div>${legPressInfo}${lowRowInfo}${shoulderInfo}`;
+    ${info.secondary.length?`<br><b class="secondaryMuscle">Unterstützende Muskeln</b><div>${info.secondary.map(x=>x.label).join("<br>")}</div>`:""}</div>${legPressInfo}${lowRowInfo}${shoulderInfo}${reverseInfo}`;
   $("muscleView").style.display="block";
   document.body.style.overflow="hidden";
 }
@@ -1078,6 +1088,7 @@ let plannerGroups=[];
 let plannerChosen=[];
 {const initial=getCustomPlan(plannerDate);if(initial){plannerGroups=[...(initial.groups||[])];plannerChosen=[...(initial.deviceIds||[])]}}
 function plannerPrimaryGroup(d){
+ if(isReverseFly(d))return "Schultern";
  const n=String(d.name||'').trim();
  if(/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln|seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i.test(n))return "Schultern";
  const main=muscleInfo(d).main.map(x=>x.id);
@@ -1207,7 +1218,7 @@ const BODY_GROUPS=["Brust","Rücken","Schultern","Bizeps","Trizeps","Beine","Ges
 const GROUP_MUSCLES={
  "Brust":["chest","upperchest"],
  "Rücken":["lats","upperback","midback","lowerback"],
- "Schultern":["frontdelts","reardelts"],
+ "Schultern":["frontdelts","reardelts","sidedelts"],
  "Bizeps":["biceps","brachialis"],
  "Trizeps":["triceps"],
  "Beine":["quads","hamstrings","adductors","calves"],
@@ -1215,6 +1226,7 @@ const GROUP_MUSCLES={
  "Bauch & Rumpf":["abs","obliques","lowerback"]
 };
 function bodyPartMatches(d,group){
+ if(isReverseFly(d))return group==="Schultern";
  // Diese beiden Übungen gehören im Geräteverzeichnis ausschließlich zu Schultern.
  if(/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln|seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i.test(String(d.name||"").trim()))return group==="Schultern";
  const info=muscleInfo(d);
