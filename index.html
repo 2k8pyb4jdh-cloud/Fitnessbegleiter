@@ -306,7 +306,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <div style="margin-top:10px"><label>Geräteeinstellung / Notiz</label><textarea id="notes" placeholder="Sitzposition, Lehne, Griff usw."></textarea></div>
 <button class="full" id="saveBtn">Gerät speichern</button><button class="full secondary" id="cancelBtn" style="display:none">Abbrechen</button>
 </div>
-<div id="deviceDetailHeader" style="display:none"><button class="secondary full" id="backToOverview">← Zur Übersicht</button></div><div id="deviceList"></div>
+<div id="deviceDetailHeader" style="display:none"><button class="secondary full" id="backToOverview">← Zum Startbildschirm</button></div><div id="deviceList"></div>
 <div class="card"><h2>Datensicherung</h2><div class="small">Die App speichert lokal auf deinem iPhone. Ein Backup schützt zusätzlich vor Datenverlust.</div><div class="actions"><button class="secondary" id="exportBtn">Backup exportieren</button><label class="filebtn secondary">Backup laden<input id="importFile" type="file" accept=".json" hidden></label></div></div>
 
 <div id="restTimer" class="timerBar">
@@ -1629,7 +1629,7 @@ $("cancelBtn").onclick=()=>selectedDeviceId?showDevice(selectedDeviceId):showHom
 $("addNav").onclick=showAddDevice;
 $("topNav").onclick=openOverview;
 $("closeMainOverview").onclick=showHome;
-$("backToOverview").onclick=openOverview;
+$("backToOverview").onclick=showHome;
 $("devicesStat").onclick=openOverview;
 $("devicesStat").onkeydown=e=>{
   if(e.key==="Enter"||e.key===" "){
