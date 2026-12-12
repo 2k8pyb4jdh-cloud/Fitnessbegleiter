@@ -256,8 +256,8 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 </div>
 
 <div id="homeActions" class="card">
-  <section id="todayList" class="planCard" aria-label="Heuteliste"></section>
-  <div id="nextPlanCard" class="planCard"><h3>🏋️ Mein Training zusammenstellen</h3><div id="nextPlanSummary" class="small"></div><div id="planConfigurator"></div><div id="nextPlanDevices"></div><div class="planActions"><button class="secondary" id="openPlanCalendar">Im Kalender anzeigen</button></div></div><button class="full" id="startWorkoutBtn">Training starten 💪</button><button class="secondary full" id="calendarBtn" style="margin-top:10px">📅 Trainingskalender</button><button class="secondary full" id="aiAnalysisBtn" style="margin-top:10px">🤖 KI-Auswertung</button>
+  <section id="todayList" class="planCard" aria-label="Heute"></section>
+  <button class="full" id="startWorkoutBtn">Training starten 💪</button><button class="secondary full" id="calendarBtn" style="margin-top:10px">📅 Trainingskalender</button><button class="secondary full" id="aiAnalysisBtn" style="margin-top:10px">🤖 KI-Auswertung</button>
 </div>
 
 
@@ -272,6 +272,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
   <div class="calendarHead"><button class="secondary" id="calPrev">‹</button><div class="calendarTitle" id="calTitle"></div><button class="secondary" id="calNext">›</button></div>
   <div class="calendarGrid" id="calendarGrid"></div>
   <div id="calendarDayDetail" class="dayTraining small">Tippe auf einen markierten Trainingstag.</div>
+  <details id="calendarPlanner" class="hiddenFolder"><summary><span>Training planen</span><b>›</b></summary><div class="hiddenFolderBody">  <div id="nextPlanCard" class="planCard"><h3>Training planen</h3><div id="nextPlanSummary" class="small"></div><div id="planConfigurator"></div><div id="nextPlanDevices"></div><div class="planActions"><button class="secondary" id="openPlanCalendar">Im Kalender anzeigen</button></div></div></div></details>
 </div>
 
 <div id="aiAnalysis" class="card" style="display:none">
@@ -934,7 +935,6 @@ function showHome(){
   hideAllViews();
   $("homeActions").style.display="block";
   window.scrollTo({top:0,behavior:"smooth"});
-  renderNextPlan();
   renderTodayList();
 }
 function showAddDevice(){
@@ -1140,7 +1140,7 @@ function renderTodayList(){
  const rows=ids.map((id,i)=>{const d=state.devices.find(x=>x.id===id),ok=done.has(id);
  return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}</small></span><span aria-hidden="true">›</span></button>`;}).join("");
  const picker=todayPickerOpen?BODY_GROUPS.map(g=>{const ds=activeDevices().filter(d=>plannerPrimaryGroup(d)===g);return ds.length?`<h4 class="plannerHeading">${esc(g)}</h4>${ds.map(d=>`<label class="todayChoice"><input type="checkbox" data-today-pick="${esc(d.id)}" ${ids.includes(d.id)?'checked':''}> <span>${esc(d.name)}</span></label>`).join("")}`:"";}).join(""):"";
- box.innerHTML=`<h3>🏋️ Meine Heuteliste</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
+ box.innerHTML=`<h3>Heute</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
  $("todayPickToggle").onclick=()=>{todayPickerOpen=!todayPickerOpen;renderTodayList()};
  box.querySelectorAll("[data-today-open]").forEach(el=>el.onclick=()=>{todayPickerOpen=false;openPlannedDevice(el.dataset.todayOpen)});
  box.querySelectorAll("[data-today-pick]").forEach(el=>el.onchange=()=>{
@@ -1165,7 +1165,7 @@ function renderNextPlan(){
  list.innerHTML=`<h4 class="plannerHeading">Übung auswählen (${candidates.length})</h4>`+ (candidates.length?candidates.map(({d,primary,secondary})=>`<div class="plannerExercise"><button type="button" class="plannerOpen" data-open-device="${esc(d.id)}"><b>${esc(d.name)} ›</b><small>${primary.length?'🔴 '+esc(primary.join(', ')):''}${secondary.length?' 🟡 '+esc(secondary.join(', ')):''}</small><small>${esc(planReason(d))}</small></button><button type="button" class="plannerAdd ${plannerChosen.includes(d.id)?'added':''}" data-pick="${esc(d.id)}" aria-pressed="${plannerChosen.includes(d.id)}">${plannerChosen.includes(d.id)?'✓ Im Plan':'+ Plan'}</button></div>`).join(''):'<p>Keine passenden eingeblendeten Geräte gefunden.</p>')+`<div class="planActions"><button id="plannerSave" class="full" type="button">💾 Meine Auswahl speichern (${plannerChosen.length})</button></div>`;
  list.querySelectorAll('[data-open-device]').forEach(el=>el.onclick=()=>{planEntryMode=false;showDevice(el.dataset.openDevice)});
  list.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{const id=el.dataset.pick;plannerChosen=plannerChosen.includes(id)?plannerChosen.filter(x=>x!==id):[...plannerChosen,id];el.classList.toggle('added',plannerChosen.includes(id));el.textContent=plannerChosen.includes(id)?'✓ Im Plan':'+ Plan';el.setAttribute('aria-pressed',String(plannerChosen.includes(id)));$("plannerSave").textContent=`💾 Meine Auswahl speichern (${plannerChosen.length})`});
- $("plannerSave").onclick=()=>{if(!plannerChosen.length){alert('Bitte mindestens ein Gerät auswählen.');return}saveCustomPlan(plannerDate,{groups:[...plannerGroups],deviceIds:plannerDate===dateKey(new Date())?sortedTodayIds(plannerChosen):[...plannerChosen]});renderNextPlan();renderTodayList()};
+ $("plannerSave").onclick=()=>{if(!plannerChosen.length){alert('Bitte mindestens ein Gerät auswählen.');return}saveCustomPlan(plannerDate,{groups:[...plannerGroups],deviceIds:plannerDate===dateKey(new Date())?sortedTodayIds(plannerChosen):[...plannerChosen]});renderNextPlan();renderTodayList();if(currentView==="calendar"){const d=new Date(plannerDate+"T12:00:00");calCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();showCalendarDay(plannerDate)}};
  if(saved){
   const ids=(saved.deviceIds||[]).filter(id=>state.devices.some(d=>d.id===id&&!isHiddenDevice(d)));
   const isToday=plannerDate===dateKey(new Date());
@@ -1200,7 +1200,7 @@ function streakCount(map){
 }
 function openCalendar(){
   currentView="calendar"; workout.active=false; hideAllViews(); $("homeActions").style.display="none";
-  $("calendarView").style.display="block"; renderCalendar(); window.scrollTo({top:0,behavior:"smooth"});
+  $("calendarView").style.display="block"; renderNextPlan(); renderCalendar(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderCalendar(){
   const map=trainingDays(), now=new Date();
@@ -1284,7 +1284,7 @@ function bodyPartMatches(d,group){
 }
 function groupedDeviceHtml(devices,row){
  return BODY_GROUPS.map(group=>{
-  const matches=devices.filter(d=>bodyPartMatches(d,group));
+  const matches=devices.filter(d=>plannerPrimaryGroup(d)===group);
   return matches.length?`<details class="hiddenFolder bodyGroup"><summary><span>${group}</span><b>${matches.length} ›</b></summary><div class="hiddenFolderBody">${matches.map(d=>row(d,group)).join("")}</div></details>`:"";
  }).join("");
 }
@@ -1318,18 +1318,18 @@ function openOverview(){
     return `<div class="summaryRow" data-device="${esc(d.id)}">
       <div>
         <div class="summaryName">${esc(d.name)}</div>
-        <div class="summaryMeta overviewMuscle">${esc(d.muscle)}</div>
+        <div class="summaryMeta overviewMuscle">🔴 ${esc(plannerPrimaryGroup(d))}${BODY_GROUPS.filter(g=>g!==plannerPrimaryGroup(d)&&(GROUP_MUSCLES[g]||[]).some(id=>muscleInfo(d).secondary.some(m=>m.id===id))).map(g=>" · 🟡 "+esc(g)).join("")}</div>
         ${lastText}
       </div>
       <div class="summaryWeight">${fmt(d.weight)} kg ›</div>
     </div>`;
   };
   $("overviewSummary").innerHTML=state.devices.length
-    ? activeOverview.map(overviewRow).join("")+
+    ? groupedDeviceHtml(activeOverview,overviewRow)+
       (hiddenOverview.length
         ? `<details class="hiddenFolder">
             <summary><span>🙈 Ausgeblendet</span><b>${hiddenOverview.length}</b></summary>
-            <div class="hiddenFolderBody">${hiddenOverview.map(overviewRow).join("")}</div>
+            <div class="hiddenFolderBody">${groupedDeviceHtml(hiddenOverview,overviewRow)}</div>
           </details>`
         : "")
     : '<div class="small">Noch keine Geräte angelegt.</div>';
@@ -1573,7 +1573,7 @@ function startWorkout(){
     alert("Lege zuerst mindestens ein Gerät an.");
     return;
   }
-  const today=getTodayPlanSession();const ids=today?sortedTodayIds(today.deviceIds).filter(id=>!today.completed.includes(id)):plannerDate===dateKey(new Date())?plannerChosen:[];
+  const today=getTodayPlanSession();const ids=today?sortedTodayIds(today.deviceIds).filter(id=>!today.completed.includes(id)):[];
   if(!ids.length){alert("Bitte stelle zuerst für heute einen Trainingsplan zusammen und speichere ihn.");return;}
   workout={active:true,index:0,deviceIds:ids};
   showWorkoutStep();
