@@ -1,4 +1,4 @@
-const CACHE = "fitness-v9-3-notizauswahl-1";
+const CACHE = "fitness-v9-3-neutrale-notiz-1";
 const ASSETS = [
   "./",
   "./index.html",

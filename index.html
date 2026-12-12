@@ -239,6 +239,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .todayDevice{display:flex;width:100%;align-items:center;text-align:left;gap:12px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:7px 0;font:inherit;cursor:pointer}.todayDevice>span:nth-child(2){flex:1;min-width:0}.todayDevice small{display:block;color:#475569;margin-top:3px}.todayStatus{font-size:23px;font-weight:900;color:#64748b}.todayDone{background:#f0fdf4;border-color:#86efac}.todayDone .todayStatus{color:#15803d}.todayChoice{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #e5e7eb;color:#172033;cursor:pointer}.todayChoice input{width:20px;height:20px;accent-color:#15803d;flex:none}
 .coachNote,.coachSignal{border-radius:8px;padding:8px;margin-top:8px;font-size:13px;overflow-wrap:anywhere;white-space:normal}.coachNote{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc}.coachSignal{border:1px solid #cbd5e1;color:#172033;background:#f8fafc}.coachSignal.green{background:#f0fdf4;color:#14532d}.coachSignal.yellow{background:#fefce8;color:#713f12}.coachSignal.red{background:#fef2f2;color:#991b1b}.coachVolume{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.coachSignal small,.coachNote small{color:inherit;display:block;margin-top:4px}#dailyBalance[hidden]{display:none}
 .trainingNoteDialog{box-sizing:border-box;width:min(92vw,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.trainingNoteDialog::backdrop{background:rgba(15,23,42,.62)}.trainingNoteForm h2{color:#172033;margin:0 0 10px}.trainingNoteForm .small{color:#475569}.trainingNoteForm fieldset{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:12px 0}.trainingNoteForm legend{color:#172033;font-weight:700}.trainingNoteForm .noteOption{display:flex;align-items:center;gap:12px;padding:10px 4px;color:#172033}.trainingNoteForm .noteOption input{width:20px;height:20px;flex:none;accent-color:#15803d;margin:0}.trainingNoteForm textarea{box-sizing:border-box;width:100%;font-size:16px;color:#172033;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:10px;resize:vertical}.trainingNoteForm>button{margin-top:10px}
+.neutralTrainingNote{background:#f1f3f5;color:#172033;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;line-height:1.45;text-align:left}.neutralTrainingNote b{display:block;margin-bottom:4px}.neutralTrainingNote small{display:block;color:#475569;margin-top:4px;font-size:12px}
 </style>
 </head>
 <body>
@@ -1201,9 +1202,9 @@ function coachRecommendation(d){
  return result("yellow","Gewicht beibehalten",base,"Erst drei stabile Arbeitssätze am gleichen Gewicht; zusätzliche Sätze separat betrachten.");
 }
 function coachAdviceHtml(d){
- const a=coachRecommendation(d);
- return (a.note?.text?'<div class="coachNote"><b>📝 Letzte Trainingsnotiz · Vorrang</b><div>'+esc(a.note.text)+'</div><small>'+esc(new Date(a.note.date).toLocaleDateString("de-DE"))+'</small></div>':"")+
- '<div class="coachSignal '+a.level+'"><b>'+({green:"🟢",yellow:"🟡",red:"🔴"}[a.level])+' '+esc(a.title)+'</b><div>'+fmt(a.weight)+' kg'+(a.assisted?' Unterstützung':'')+'</div><small>'+esc(a.reason)+'</small></div>';
+ const note=coachLatestNote(d);
+ const date=note?.date?new Date(note.date):null;
+ return '<div class="neutralTrainingNote"><b>📝 Meine Notiz</b>'+(note?.text?'<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(note.text)+'</div>'+(date&&!Number.isNaN(date.getTime())?'<small>'+esc(date.toLocaleDateString("de-DE"))+'</small>':""):'<small>Keine Notiz vorhanden</small>')+'</div>';
 }
 function coachComparison(d,current,previous){
  if(!previous)return "Erster dokumentierter Vergleich: noch keine vorherige Einheit.";
