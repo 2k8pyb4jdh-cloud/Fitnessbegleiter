@@ -238,6 +238,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .plannerSaved .planDevice{color:#172033}
 .todayDevice{display:flex;width:100%;align-items:center;text-align:left;gap:12px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:7px 0;font:inherit;cursor:pointer}.todayDevice>span:nth-child(2){flex:1;min-width:0}.todayDevice small{display:block;color:#475569;margin-top:3px}.todayStatus{font-size:23px;font-weight:900;color:#64748b}.todayDone{background:#f0fdf4;border-color:#86efac}.todayDone .todayStatus{color:#15803d}.todayChoice{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #e5e7eb;color:#172033;cursor:pointer}.todayChoice input{width:20px;height:20px;accent-color:#15803d;flex:none}
 .coachNote,.coachSignal{border-radius:8px;padding:8px;margin-top:8px;font-size:13px;overflow-wrap:anywhere;white-space:normal}.coachNote{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc}.coachSignal{border:1px solid #cbd5e1;color:#172033;background:#f8fafc}.coachSignal.green{background:#f0fdf4;color:#14532d}.coachSignal.yellow{background:#fefce8;color:#713f12}.coachSignal.red{background:#fef2f2;color:#991b1b}.coachVolume{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.coachSignal small,.coachNote small{color:inherit;display:block;margin-top:4px}#dailyBalance[hidden]{display:none}
+.trainingNoteDialog{box-sizing:border-box;width:min(92vw,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.trainingNoteDialog::backdrop{background:rgba(15,23,42,.62)}.trainingNoteForm h2{color:#172033;margin:0 0 10px}.trainingNoteForm .small{color:#475569}.trainingNoteForm fieldset{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:12px 0}.trainingNoteForm legend{color:#172033;font-weight:700}.trainingNoteForm .noteOption{display:flex;align-items:center;gap:12px;padding:10px 4px;color:#172033}.trainingNoteForm .noteOption input{width:20px;height:20px;flex:none;accent-color:#15803d;margin:0}.trainingNoteForm textarea{box-sizing:border-box;width:100%;font-size:16px;color:#172033;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:10px;resize:vertical}.trainingNoteForm>button{margin-top:10px}
 </style>
 </head>
 <body>
@@ -471,9 +472,32 @@ function ensureShoulderV92Devices(){
 function isLocalFit(d){return /seitheben.*local[ -]?fit|local[ -]?fit.*seitheben/i.test(d.name||"")}
 function exerciseSetCount(d){return TRAINING_SETS}
 function exerciseDefaultWeights(d){return null}
+let noteDialogPending=false;
+const NOTE_LABELS={increase:"Erhöhen",hold:"Halten",decrease:"Verringern"};
 function askTrainingNote(d){
-  const previous=(d.logs||[]).find(x=>typeof x.trainingNote==="string"&&x.trainingNote.trim());
-  return prompt("📝 Trainingsnotiz (freiwillig)\nZum Beispiel: Noch nicht erhöhen\n\nLetzte Notiz: "+(previous?previous.trainingNote:"keine")+"\n\nLeerlassen = ohne Notiz speichern","");
+ if(noteDialogPending)return Promise.resolve(null);
+ noteDialogPending=true;
+ return new Promise(resolve=>{
+  const dialog=document.createElement("dialog");
+  dialog.className="trainingNoteDialog";
+  const previous=coachLatestNote(d);
+  dialog.innerHTML='<form class="trainingNoteForm"><h2>Training abschließen</h2><p class="small">Wie soll die Belastung beim nächsten Training sein?</p><p class="small notePrevious"></p><fieldset><legend>Empfehlung (freiwillig)</legend>'+Object.entries(NOTE_LABELS).map(([v,label])=>'<label class="noteOption"><input type="radio" name="trainingDecision" value="'+v+'"><span>'+label+'</span></label>').join("")+'<label class="noteOption"><input type="radio" name="trainingDecision" value="auto" checked><span>Keine Vorgabe</span></label></fieldset><label for="trainingNoteText">Zusätzliche Notiz (freiwillig)</label><textarea id="trainingNoteText" rows="3" placeholder="z. B. Letzter Satz sehr schwer"></textarea><p class="small noteAssist"></p><button class="full" type="submit">Training speichern</button><button class="secondary full" type="button" data-note-cancel>Abbrechen</button></form>';
+  dialog.querySelector(".notePrevious").textContent=previous?"Letzte Notiz: "+previous.text:"";
+  dialog.querySelector(".noteAssist").textContent=isAssistedPullup(d)?"Bei unterstützten Klimmzügen beziehen sich Erhöhen und Verringern auf die Trainingsbelastung, nicht auf die kg Unterstützung.":"";
+  document.body.appendChild(dialog);
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;noteDialogPending=false;if(dialog.open)dialog.close();dialog.remove();resolve(value)};
+  dialog.addEventListener("cancel",e=>{e.preventDefault();finish(null)});
+  dialog.addEventListener("close",()=>finish(null));
+  dialog.querySelector("[data-note-cancel]").onclick=()=>finish(null);
+  dialog.querySelector("form").onsubmit=e=>{
+   e.preventDefault();
+   const decision=dialog.querySelector('input[name="trainingDecision"]:checked')?.value||"auto";
+   const freeText=dialog.querySelector("textarea").value.trim();
+   finish({decision,text:[NOTE_LABELS[decision],freeText].filter(Boolean).join(" · "),freeText});
+  };
+  try{dialog.showModal()}catch(e){finish(null);alert("Notizfenster konnte nicht geöffnet werden. Bitte erneut versuchen.")}
+ });
 }
 function lastTrainingNote(d){
  const x=(d.logs||[]).find(l=>l.trainingNote&&l.trainingNote.trim());
@@ -1143,16 +1167,27 @@ function coachWorkSets(d,log){
  return r.map((reps,i)=>({reps,weight:w[i]})).slice(log.warmupFirst===true?1:0).filter(s=>Number.isFinite(s.weight));
 }
 function coachLatestNote(d){
- const log=(d.logs||[]).find(x=>typeof x.trainingNote==="string"&&x.trainingNote.trim());
- return log?{text:log.trainingNote.trim(),date:log.date}:null;
+ const log=(d.logs||[]).find(x=>typeof x.trainingDecision==="string"||(typeof x.trainingNote==="string"&&x.trainingNote.trim()));
+ return log?{text:typeof log.trainingNote==="string"?log.trainingNote.trim():"",date:log.date,decision:log.trainingDecision||null,freeText:typeof log.trainingNoteFreeText==="string"?log.trainingNoteFreeText:""}:null;
 }
 function coachRecommendation(d){
  const last=d.logs?.[0], note=coachLatestNote(d), assisted=isAssistedPullup(d), step=Number(d.step)||0;
  const standard=coachWorkSets(d,last).slice(0,3);
  const base=standard.length?standard[0].weight:Number(d.weight)||0;
- const n=normName(note?.text||"");
+ const n=normName(note?.decision?note.freeText:note?.text||"");
  const result=(level,title,weight,reason)=>({level,title,weight,reason,note,assisted});
- if(note){
+ if(note?.decision&&note.decision!=="auto"){
+   if(/schmerz|stech|verletz|pause|abbrech/.test(n))return result("red","Notiz beachten – Belastung prüfen",base,"Bei Beschwerden keine Steigerung empfehlen.");
+   if(note.decision==="hold")return result("yellow",assisted?"Unterstützung halten":"Gewicht halten",base,"Deine Auswahl hat Vorrang.");
+   if(note.decision==="decrease")return result("red",assisted?"Mehr Unterstützung prüfen":"Gewicht verringern",assisted?base+step:Math.max(0,base-step),"Deine Auswahl hat Vorrang; verfügbaren Gewichtsschritt prüfen.");
+   if(note.decision==="increase"){
+     if(/nicht.*erhoh|noch nicht|zu schwer|reduzier|senk|weniger gewicht/.test(n))return result("yellow","Widersprüchliche Notiz prüfen",base,"Freitext und Auswahl widersprechen sich. Gewicht vorerst halten.");
+     const next=assisted?Math.max(0,base-step):base+step;
+     if(step<=0||next===base)return result("yellow","Steigerung individuell prüfen",base,"Kein weiterer geeigneter Gewichtsschritt hinterlegt.");
+     return result("green",assisted?"Weniger Unterstützung testen":"Erhöhung testen",next,"Deine Auswahl hat Vorrang. Nur bei sauberer Technik und ausreichender Reserve.");
+   }
+ }
+ if(note?.text){
    if(/schmerz|stech|verletz|pause|abbrech/.test(n))return result("red","Notiz beachten – Belastung prüfen",base,"Keine automatische Steigerung.");
    if(/reduzier|senk|weniger gewicht|zu schwer/.test(n)&&!assisted)return result("red","Notiz: Gewicht reduzieren prüfen",base,"Gewicht manuell anpassen.");
    return result("yellow","Notiz hat Vorrang",base,"Vor einer Änderung die Notiz prüfen; keine automatische Steigerung.");
@@ -1167,7 +1202,7 @@ function coachRecommendation(d){
 }
 function coachAdviceHtml(d){
  const a=coachRecommendation(d);
- return (a.note?'<div class="coachNote"><b>📝 Letzte Trainingsnotiz · Vorrang</b><div>'+esc(a.note.text)+'</div><small>'+esc(new Date(a.note.date).toLocaleDateString("de-DE"))+'</small></div>':"")+
+ return (a.note?.text?'<div class="coachNote"><b>📝 Letzte Trainingsnotiz · Vorrang</b><div>'+esc(a.note.text)+'</div><small>'+esc(new Date(a.note.date).toLocaleDateString("de-DE"))+'</small></div>':"")+
  '<div class="coachSignal '+a.level+'"><b>'+({green:"🟢",yellow:"🟡",red:"🔴"}[a.level])+' '+esc(a.title)+'</b><div>'+fmt(a.weight)+' kg'+(a.assisted?' Unterstützung':'')+'</div><small>'+esc(a.reason)+'</small></div>';
 }
 function coachComparison(d,current,previous){
@@ -1221,7 +1256,7 @@ function renderTodayList(){
  const ids=sortedTodayIds(p.deviceIds||[]),done=new Set(getTodayPlanSession()?.completed||[]);
  const count=ids.filter(id=>done.has(id)).length;
  const rows=ids.map((id,i)=>{const d=state.devices.find(x=>x.id===id),ok=done.has(id);
- return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}</small>${coachLatestNote(d)?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
+ return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}</small>${coachLatestNote(d)?.text?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
  const picker=todayPickerOpen?BODY_GROUPS.map(g=>{const ds=activeDevices().filter(d=>plannerPrimaryGroup(d)===g);return ds.length?`<h4 class="plannerHeading">${esc(g)}</h4>${ds.map(d=>`<label class="todayChoice"><input type="checkbox" data-today-pick="${esc(d.id)}" ${ids.includes(d.id)?'checked':''}> <span>${esc(d.name)}</span></label>`).join("")}`:"";}).join(""):"";
  box.innerHTML=`<h3>Heute</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
  $("todayPickToggle").onclick=()=>{todayPickerOpen=!todayPickerOpen;renderTodayList()};
@@ -1588,7 +1623,7 @@ function editTrainingLog(id,index){
  };
  area.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function saveTraining(id){
+async function saveTraining(id){
   const d=state.devices.find(x=>x.id===id);
   if(!d)return;
   const s=currentTrainingSetCount("detailTrainingSets");
@@ -1598,7 +1633,7 @@ function saveTraining(id){
   const r=Math.min(...setReps);
   const old=d.weight;
   const top=Math.max(...setWeights,0);
-  const trainingNote=askTrainingNote(d);
+  const trainingNote=await askTrainingNote(d);
   if(trainingNote===null)return;
 
   d.weight=top;
@@ -1611,7 +1646,9 @@ function saveTraining(id){
     setReps:setReps,
     setWeights:setWeights,
     warmupFirst:true,
-    trainingNote:trainingNote.trim(),
+    trainingNote:trainingNote.text,
+    trainingDecision:trainingNote.decision,
+    trainingNoteFreeText:trainingNote.freeText,
     success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true}),
     up:top>old
   });
@@ -1712,7 +1749,7 @@ function showWorkoutStep(){
   $("woMuscles").onclick=()=>openMuscles(d.id,"workout");
   bindRestButtons($("workoutSession"));
   $("addWorkoutSet").onclick=()=>appendTrainingSet("workoutTrainingSets","woRep","woWeight",d.weight);
-  $("woSave").onclick=()=>{
+  $("woSave").onclick=async()=>{
     const s=currentTrainingSetCount("workoutTrainingSets");
     const setReps=readSetReps("woRep",s,d.reps);
     if(setReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die Wiederholungen aller Sätze eintragen.");return}
@@ -1720,7 +1757,7 @@ function showWorkoutStep(){
     const r=Math.min(...setReps);
     const old=d.weight;
     const top=Math.max(...setWeights,0);
-    const trainingNote=askTrainingNote(d);
+    const trainingNote=await askTrainingNote(d);
     if(trainingNote===null)return;
     d.weight=top;
     d.logs.unshift({
@@ -1732,7 +1769,9 @@ function showWorkoutStep(){
       setReps:setReps,
       setWeights:setWeights,
       warmupFirst:true,
-      trainingNote:trainingNote.trim(),
+      trainingNote:trainingNote.text,
+    trainingDecision:trainingNote.decision,
+    trainingNoteFreeText:trainingNote.freeText,
       success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true}),
       up:top>old
     });
