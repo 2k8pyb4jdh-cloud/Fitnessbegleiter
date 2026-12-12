@@ -1,4 +1,4 @@
-const CACHE = "fitness-v9-3-einzelsatz-hotfix-2";
+const CACHE = "fitness-v9-3-recovery-20261212";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,7 +28,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, {cache:"reload"})
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(event.request, copy));
