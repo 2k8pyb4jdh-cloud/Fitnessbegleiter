@@ -698,8 +698,9 @@ function latestTrainingDayEntries(){
     const time=new Date(log.date);
     if(!Number.isNaN(time.getTime()))all.push({d,log,day:dateKey(time),time:new Date(log.completedAt||log.date).getTime()});
   }));
-  if(!all.length)return {day:null,entries:[]};
-  const latest=all.reduce((max,x)=>x.day>max?x.day:max,"");
+  const draftDays=Object.keys(state.setDrafts||{}).filter(k=>Object.entries(state.setDrafts[k]||{}).some(([id,p])=>state.devices.some(d=>d.id===id)&&(p.rows||[]).some(row=>row?.savedAt)));
+  if(!all.length&&!draftDays.length)return {day:null,entries:[]};
+  const latest=[...all.map(x=>x.day),...draftDays].sort().pop();
   return {day:latest,entries:all.filter(x=>x.day===latest).sort((a,b)=>a.time-b.time)};
 }
 function buildAnalysisPrompt(){
@@ -742,7 +743,7 @@ function buildAnalysisPrompt(){
   const timeline=chronologicalSetEntries(entries);
   if(timeline.length){lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${x.warmup?"Aufwärmsatz":"Satz "+(x.i+1)} · ${fmt(x.weight)} kg × ${x.reps}`));}
   const pending=state.setDrafts?.[day]||{};
-  if(Object.keys(pending).length)lines.push("Hinweis: Es gibt noch nicht abgeschlossene Geräte mit einzeln gespeicherten Sätzen; diese sind nicht als abgeschlossene Übungen in der Auswertung enthalten.");
+  if(Object.keys(pending).length){lines.push("NOCH NICHT ABGESCHLOSSENE ÜBUNGEN (nur gespeicherte Einzelsätze, nicht als abgeschlossen werten):");Object.entries(pending).forEach(([id,draft])=>{const d=state.devices.find(x=>x.id===id);if(!d)return;(draft.rows||[]).forEach((row,i)=>{if(row?.savedAt)lines.push(`${d.name} · ${i===0?"Aufwärmsatz":"Arbeitssatz "+i} · ${fmt(row.weight)} kg × ${row.reps} · ${new Date(row.savedAt).toLocaleTimeString("de-DE")}`)});});}
   return lines.join("\n");
 }
 function openAiAnalysis(){
@@ -1105,7 +1106,7 @@ function getTodayPlanSession(){
  const today=dateKey(new Date());const saved=getCustomPlan(today);if(!saved)return null;
  const ids=(saved.deviceIds||[]).filter(id=>state.devices.some(d=>d.id===id&&!isHiddenDevice(d)));
  const fromLogs=state.devices.filter(d=>(d.logs||[]).some(l=>dateKey(l.date)===today)).map(d=>d.id);
- const completed=ids.filter(id=>fromLogs.includes(id));
+ const completed=ids.filter(id=>fromLogs.includes(id)&&!getSetDraft(state.devices.find(d=>d.id===id))?.rows.some(x=>x?.savedAt));
  return {date:today,deviceIds:ids,completed};
 }
 function markPlanDeviceDone(id){/* Completion derives from saved workout logs. */}
@@ -1700,7 +1701,7 @@ function editTrainingLog(id,index){
    const newReps=readSetReps("editRep",reps.length,d.reps);
    const newWeights=readSetWeights("editWeight",reps.length,log.weight);
    if(newReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die Wiederholungen aller Sätze eintragen.");return}
-   if(newReps.some(x=>x<0)||newWeights.some(x=>x<0)){alert("Bitte gültige Werte eingeben.");return}
+   if(newReps.some(x=>x<0)||newWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Werte eingeben.");return}
    log.setReps=newReps;log.setWeights=newWeights;
    log.sets=newReps.length;log.reps=Math.min(...newReps);
    log.weight=Math.max(...newWeights,0);
