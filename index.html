@@ -240,13 +240,12 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .coachNote,.coachSignal{border-radius:8px;padding:8px;margin-top:8px;font-size:13px;overflow-wrap:anywhere;white-space:normal}.coachNote{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc}.coachSignal{border:1px solid #cbd5e1;color:#172033;background:#f8fafc}.coachSignal.green{background:#f0fdf4;color:#14532d}.coachSignal.yellow{background:#fefce8;color:#713f12}.coachSignal.red{background:#fef2f2;color:#991b1b}.coachVolume{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.coachSignal small,.coachNote small{color:inherit;display:block;margin-top:4px}#dailyBalance[hidden]{display:none}
 .trainingNoteDialog{box-sizing:border-box;width:min(92vw,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.trainingNoteDialog::backdrop{background:rgba(15,23,42,.62)}.trainingNoteForm h2{color:#172033;margin:0 0 10px}.trainingNoteForm .small{color:#475569}.trainingNoteForm fieldset{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:12px 0}.trainingNoteForm legend{color:#172033;font-weight:700}.trainingNoteForm .noteOption{display:flex;align-items:center;gap:12px;padding:10px 4px;color:#172033}.trainingNoteForm .noteOption input{width:20px;height:20px;flex:none;accent-color:#15803d;margin:0}.trainingNoteForm textarea{box-sizing:border-box;width:100%;font-size:16px;color:#172033;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:10px;resize:vertical}.trainingNoteForm>button{margin-top:10px}
 .neutralTrainingNote{background:#f1f3f5;color:#172033;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;line-height:1.45;text-align:left}.neutralTrainingNote b{display:block;margin-bottom:4px}.neutralTrainingNote small{display:block;color:#475569;margin-top:4px;font-size:12px}
-.singleSetSave{margin-top:8px}.singleSetStatus{font-size:12px;color:#475569;margin-top:5px}.singleSetStatus.saved{color:#166534;font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.3</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.3 – Wiederherstellung</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -602,85 +601,6 @@ function appendTrainingSet(containerId,repPrefix,weightPrefix,defaultWeight,coun
   grid.appendChild(card);
   if(countInputId && $(countInputId))$(countInputId).value=i+1;
 }
-
-function getSetDraft(d){
- const draft=state.setDrafts?.[dateKey(new Date())]?.[d.id];
- return draft&&Array.isArray(draft.rows)?draft:null;
-}
-function storeSetDraft(d,draft){
- const k=dateKey(new Date()),old=state.setDrafts;
- const next={...(old||{})},day={...(next[k]||{})};
- if(draft)day[d.id]=draft;else delete day[d.id];
- if(Object.keys(day).length)next[k]=day;else delete next[k];
- state.setDrafts=next;
- try{localStorage.setItem(KEY,JSON.stringify(state));return true}
- catch(e){state.setDrafts=old;alert("Satz konnte nicht gespeichert werden. Bitte erneut versuchen.");return false}
-}
-function setDraftProgress(d){
- const rows=getSetDraft(d)?.rows||[],n=rows.filter(x=>x?.savedAt).length;
- return n?" · "+n+" von "+Math.max(exerciseSetCount(d),rows.length)+" Sätzen gespeichert":"";
-}
-function draftSetInputs(d,repPrefix,weightPrefix){
- const rows=getSetDraft(d)?.rows||[],count=Math.max(exerciseSetCount(d),rows.length);
- const weights=Array.from({length:count},(_,i)=>rows[i]?.weight??(i===0?Math.round(Number(d.weight)*.5*2)/2:Number(d.weight)));
- const reps=Array.from({length:count},(_,i)=>rows[i]?.reps??"");
- return setInputsHtml(repPrefix,count,d.reps,reps,weightPrefix,weights,d.weight);
-}
-function bindSetDraft(d,containerId,repPrefix,weightPrefix){
- const grid=$(containerId)?.querySelector(".setRepGrid");if(!grid)return;
- Array.from(grid.children).forEach((card,i)=>{
-  if(card.querySelector(".singleSetSave"))return;
-  const rep=$(repPrefix+"_"+i),weight=$(weightPrefix+"_"+i);
-  if(!rep||!weight)return;
-  const btn=document.createElement("button");btn.type="button";btn.className="secondary full singleSetSave";
-  const status=document.createElement("div");status.className="singleSetStatus";
-  card.append(btn,status);
-  const paint=()=>{
-   const row=getSetDraft(d)?.rows[i];
-   const same=row?.savedAt&&rep.value!==""&&weight.value!==""&&Number(rep.value)===row.reps&&Number(weight.value)===row.weight;
-   btn.textContent=same?"Satz aktualisieren":"Satz speichern";
-   status.textContent=same?"✓ Gespeichert · "+new Date(row.savedAt).toLocaleTimeString("de-DE"):(row?.savedAt?"Änderungen noch nicht gespeichert":"");
-   status.classList.toggle("saved",!!same);
-  };
-  btn.onclick=()=>{
-   const reps=Number(rep.value),w=Number(weight.value);
-   if(rep.value===""||weight.value===""||!Number.isInteger(reps)||reps<0||!Number.isFinite(w)||w<0){alert("Bitte gültiges Gewicht und Wiederholungen eingeben.");return}
-   const rows=[...(getSetDraft(d)?.rows||[])];
-   const previous=rows[i];
-   rows[i]={weight:w,reps,savedAt:previous?.savedAt||new Date().toISOString()};
-   if(storeSetDraft(d,{rows}))paint();
-  };
-  rep.addEventListener("input",paint);weight.addEventListener("input",paint);paint();
- });
-}
-function collectSetTimestamps(d,reps,weights){
- const rows=getSetDraft(d)?.rows||[];
- const now=new Date().toISOString();
- return reps.map((r,i)=>{
-  const row=rows[i];
-  return row?.savedAt&&row.reps===r&&row.weight===weights[i]?{savedAt:row.savedAt,source:"set"}:{savedAt:now,source:"final"};
- });
-}
-function detachSetDraft(d){
- const old=state.setDrafts,k=dateKey(new Date());
- if(!old?.[k]?.[d.id])return old;
- const next={...old},day={...next[k]};delete day[d.id];
- if(Object.keys(day).length)next[k]=day;else delete next[k];
- state.setDrafts=next;return old;
-}
-function chronologicalSetEntries(entries){
- const result=[];
- entries.forEach(({d,log})=>{
-  const reps=repsArray(log,d),weights=setWeightsArray(log,d);
-  (log.setTimestamps||[]).forEach((t,i)=>{
-   if(t?.source!=="set"||!t.savedAt||i>=reps.length)return;
-   const ms=new Date(t.savedAt).getTime();if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0});
-  });
- });
- return result.sort((a,b)=>a.ms-b.ms);
-}
-
 function currentTrainingSetCount(containerId){
   return $(containerId)?.querySelectorAll(".setRepGrid > div").length||TRAINING_SETS;
 }
@@ -698,9 +618,8 @@ function latestTrainingDayEntries(){
     const time=new Date(log.date);
     if(!Number.isNaN(time.getTime()))all.push({d,log,day:dateKey(time),time:new Date(log.completedAt||log.date).getTime()});
   }));
-  const draftDays=Object.keys(state.setDrafts||{}).filter(k=>Object.entries(state.setDrafts[k]||{}).some(([id,p])=>state.devices.some(d=>d.id===id)&&(p.rows||[]).some(row=>row?.savedAt)));
-  if(!all.length&&!draftDays.length)return {day:null,entries:[]};
-  const latest=[...all.map(x=>x.day),...draftDays].sort().pop();
+  if(!all.length)return {day:null,entries:[]};
+  const latest=all.reduce((max,x)=>x.day>max?x.day:max,"");
   return {day:latest,entries:all.filter(x=>x.day===latest).sort((a,b)=>a.time-b.time)};
 }
 function buildAnalysisPrompt(){
@@ -721,7 +640,7 @@ function buildAnalysisPrompt(){
     "Rear Delt Pec Fly ohne Reverse-Zusatz ist Butterfly für die Brust. Rear Delt Pec Fly – Reverse ist eine separate Übung für die hintere Schulter mit unterstützendem mittlerem Rücken. Berücksichtige die jeweilige Vorermüdung.",
     "WICHTIG: Die Einträge sind chronologisch nach dem Zeitpunkt des Speicherns sortiert. Berücksichtige die Reihenfolge, Vorermüdung derselben oder mitarbeitender Muskelgruppen und zeitliche Abstände bei der Bewertung.",
     "Wenn etwa nach zwei Brustübungen eine dritte Brustübung schwächer ausfällt, nenne lokale Muskelermüdung als plausible Erklärung, nicht als gesicherte Ursache. Beachte unterschiedliche Übungen, Gewichte, Aufwärmsätze und fehlende Pauseninformationen.",
-    "Satzzeitpunkte sind Speicherzeitpunkte nach einzelnen Sätzen, keine gemessenen Startzeiten. Nutze die geräteübergreifende Satzchronologie für mögliche Vorermüdung und zeitliche Abstände. Keine exakten Satzpausen oder Ausführungsdauern daraus ableiten. Sammelspeicherungen sind keine individuellen Satzzeiten.",
+    "Die Uhrzeit ist der Speicherzeitpunkt der Übung, nicht zwingend deren Beginn. Keine exakten Satzpausen oder Ausführungsdauern daraus ableiten.",
     "",
     `TRAININGSTAG: ${date}`,
     `Geräte an diesem Tag: ${new Set(entries.map(x=>x.d.id)).size}; gespeicherte Einträge: ${entries.length}`,
@@ -733,17 +652,11 @@ function buildAnalysisPrompt(){
     lines.push(`### ${i+1}. ${d.name} (${d.muscle})`);
     lines.push(`Reihenfolge: ${i+1} von ${entries.length}; gespeichert um: ${timeLabel} Uhr`);
     lines.push(`Sätze: ${setDetailText(log,d)}`);
-    if(log.trainingNote)lines.push(`Persönliche Trainingsnotiz: ${log.trainingNote}`);
-    (log.setTimestamps||[]).forEach((t,i)=>{if(t?.source==="set")lines.push(`Satz ${i+1} einzeln gespeichert: ${new Date(t.savedAt).toLocaleTimeString("de-DE")} Uhr`)});
     if(log.warmupFirst===true)lines.push("Satz 1: Aufwärmsatz. Alle folgenden Sätze: Arbeitssätze.");
     lines.push(isAssistedPullup(d)?`Klimmzug-Unterstützung (kg; weniger ist schwerer): ${setDetailText(log,d)}`:`Höchstes Satzgewicht: ${fmt(topSetWeight(log,d))} kg`);
     lines.push(`Zielbereich: ${targetLabel(d)} Wiederholungen pro schwerem Arbeitssatz; ${isAssistedPullup(d)?"Unterstützungsschritt (bei Fortschritt abziehen)":"Steigerungsschritt"}: ${fmt(d.step)} kg`);
     lines.push("");
   });
-  const timeline=chronologicalSetEntries(entries);
-  if(timeline.length){lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${x.warmup?"Aufwärmsatz":"Satz "+(x.i+1)} · ${fmt(x.weight)} kg × ${x.reps}`));}
-  const pending=state.setDrafts?.[day]||{};
-  if(Object.keys(pending).length){lines.push("NOCH NICHT ABGESCHLOSSENE ÜBUNGEN (nur gespeicherte Einzelsätze, nicht als abgeschlossen werten):");Object.entries(pending).forEach(([id,draft])=>{const d=state.devices.find(x=>x.id===id);if(!d)return;(draft.rows||[]).forEach((row,i)=>{if(row?.savedAt)lines.push(`${d.name} · ${i===0?"Aufwärmsatz":"Arbeitssatz "+i} · ${fmt(row.weight)} kg × ${row.reps} · ${new Date(row.savedAt).toLocaleTimeString("de-DE")}`)});});}
   return lines.join("\n");
 }
 function openAiAnalysis(){
@@ -1106,7 +1019,7 @@ function getTodayPlanSession(){
  const today=dateKey(new Date());const saved=getCustomPlan(today);if(!saved)return null;
  const ids=(saved.deviceIds||[]).filter(id=>state.devices.some(d=>d.id===id&&!isHiddenDevice(d)));
  const fromLogs=state.devices.filter(d=>(d.logs||[]).some(l=>dateKey(l.date)===today)).map(d=>d.id);
- const completed=ids.filter(id=>fromLogs.includes(id)&&!getSetDraft(state.devices.find(d=>d.id===id))?.rows.some(x=>x?.savedAt));
+ const completed=ids.filter(id=>fromLogs.includes(id));
  return {date:today,deviceIds:ids,completed};
 }
 function markPlanDeviceDone(id){/* Completion derives from saved workout logs. */}
@@ -1333,9 +1246,9 @@ function renderCoachSummary(){
  const now=coachWorkSets(d,log).filter(s=>s.reps>0);
  if(!isAssistedPullup(d)&&earlier.length&&now.length&&Math.max(...now.map(x=>x.weight))>Math.max(...earlier.map(x=>x.weight)))prs.add(d.id);
  });
- const times=day.flatMap(x=>[new Date(x.log.completedAt||x.log.date).getTime(),...(x.log.setTimestamps||[]).filter(t=>t?.source==="set").map(t=>new Date(t.savedAt).getTime())]).filter(Number.isFinite);
+ const times=day.map(x=>new Date(x.log.completedAt||x.log.date).getTime()).filter(Number.isFinite);
  const duration=times.length>=2?Math.round((Math.max(...times)-Math.min(...times))/60000):null;
- box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Arbeitssätze heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeitspanne der gespeicherten Sätze und Abschlüsse</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>';
+ box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Arbeitssätze heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeit zwischen erstem und letztem Speichern</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>';
 }
 
 function renderTodayList(){
@@ -1344,7 +1257,7 @@ function renderTodayList(){
  const ids=sortedTodayIds(p.deviceIds||[]),done=new Set(getTodayPlanSession()?.completed||[]);
  const count=ids.filter(id=>done.has(id)).length;
  const rows=ids.map((id,i)=>{const d=state.devices.find(x=>x.id===id),ok=done.has(id);
- return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}${esc(setDraftProgress(d))}</small>${coachLatestNote(d)?.text?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
+ return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}</small>${coachLatestNote(d)?.text?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
  const picker=todayPickerOpen?BODY_GROUPS.map(g=>{const ds=activeDevices().filter(d=>plannerPrimaryGroup(d)===g);return ds.length?`<h4 class="plannerHeading">${esc(g)}</h4>${ds.map(d=>`<label class="todayChoice"><input type="checkbox" data-today-pick="${esc(d.id)}" ${ids.includes(d.id)?'checked':''}> <span>${esc(d.name)}</span></label>`).join("")}`:"";}).join(""):"";
  box.innerHTML=`<h3>Heute</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
  $("todayPickToggle").onclick=()=>{todayPickerOpen=!todayPickerOpen;renderTodayList()};
@@ -1599,10 +1512,10 @@ async function showDevice(id){
       </div>
     </div>
     <label>Gewicht & Wiederholungen je Satz</label>
-    <div id="detailTrainingSets">${draftSetInputs(d,"sr_"+d.id,"sw_"+d.id)}</div>
+    <div id="detailTrainingSets">${setInputsHtml("sr_"+d.id,exerciseSetCount(d),d.reps,null,"sw_"+d.id,exerciseDefaultWeights(d),d.weight)}</div>
     <button class="secondary full" type="button" id="addDetailSet">＋ Weiteren Arbeitssatz hinzufügen</button>
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("detail")}
-    <button class="full" id="saveTraining">Übung abschließen</button>
+    <button class="full" id="saveTraining">Training speichern</button>
 
     <div class="chartWrap">
       <b>Fortschritt</b>
@@ -1623,9 +1536,7 @@ async function showDevice(id){
   </div>`;
 
   $("deviceList").querySelectorAll("[data-edit-log]").forEach(el=>el.onclick=()=>editTrainingLog(d.id,Number(el.dataset.editLog)));
-  bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id);
-  $("s_"+d.id).value=currentTrainingSetCount("detailTrainingSets");
-  $("addDetailSet").onclick=()=>{appendTrainingSet("detailTrainingSets","sr_"+d.id,"sw_"+d.id,d.weight,"s_"+d.id);bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id)};
+  $("addDetailSet").onclick=()=>appendTrainingSet("detailTrainingSets","sr_"+d.id,"sw_"+d.id,d.weight,"s_"+d.id);
   $("saveTraining").onclick=()=>saveTraining(d.id);
   $("showMuscles").onclick=()=>openMuscles(d.id,"detail");
   $("editDevice").onclick=()=>showEditDevice(d.id);
@@ -1701,7 +1612,7 @@ function editTrainingLog(id,index){
    const newReps=readSetReps("editRep",reps.length,d.reps);
    const newWeights=readSetWeights("editWeight",reps.length,log.weight);
    if(newReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die Wiederholungen aller Sätze eintragen.");return}
-   if(newReps.some(x=>x<0)||newWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Werte eingeben.");return}
+   if(newReps.some(x=>x<0)||newWeights.some(x=>x<0)){alert("Bitte gültige Werte eingeben.");return}
    log.setReps=newReps;log.setWeights=newWeights;
    log.sets=newReps.length;log.reps=Math.min(...newReps);
    log.weight=Math.max(...newWeights,0);
@@ -1723,11 +1634,8 @@ async function saveTraining(id){
   const r=Math.min(...setReps);
   const old=d.weight;
   const top=Math.max(...setWeights,0);
-  if(setWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Gewichte aller Sätze eintragen.");return}
-    const trainingNote=await askTrainingNote(d);
+  const trainingNote=await askTrainingNote(d);
   if(trainingNote===null)return;
-    const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
-    const previousDrafts=detachSetDraft(d);
 
   d.weight=top;
   d.logs.unshift({
@@ -1738,7 +1646,6 @@ async function saveTraining(id){
     reps:r,
     setReps:setReps,
     setWeights:setWeights,
-    setTimestamps,
     warmupFirst:true,
     trainingNote:trainingNote.text,
     trainingDecision:trainingNote.decision,
@@ -1755,7 +1662,7 @@ if(planEntryMode && getTodayPlanSession()){
     }else{
       showDevice(id);
     }
-  }else{d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;}
+  }else{d.logs.shift();d.weight=old;}
 }
 async function deleteDevice(id){
   if(!confirm("Gerät wirklich löschen?"))return;
@@ -1830,10 +1737,10 @@ function showWorkoutStep(){
       <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input type="number" value="${targetLabel(d)}" readonly></div>
     </div>
     <label style="color:#d1d5db">Gewicht & Wiederholungen je Satz</label>
-    <div id="workoutTrainingSets">${draftSetInputs(d,"woRep","woWeight")}</div>
+    <div id="workoutTrainingSets">${setInputsHtml("woRep",exerciseSetCount(d),d.reps,null,"woWeight",exerciseDefaultWeights(d),d.weight)}</div>
     <button class="secondary full" type="button" id="addWorkoutSet">＋ Weiteren Arbeitssatz hinzufügen</button>
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("workout")}
-    <button class="full" id="woSave">Übung abschließen & weiter</button>
+    <button class="full" id="woSave">Speichern & weiter</button>
     <div class="sessionNav">
       <button class="secondary" id="woSkip">Überspringen</button>
       <button class="secondary" id="woStop">Training beenden</button>
@@ -1842,8 +1749,7 @@ function showWorkoutStep(){
 
   $("woMuscles").onclick=()=>openMuscles(d.id,"workout");
   bindRestButtons($("workoutSession"));
-  bindSetDraft(d,"workoutTrainingSets","woRep","woWeight");
-  $("addWorkoutSet").onclick=()=>{appendTrainingSet("workoutTrainingSets","woRep","woWeight",d.weight);bindSetDraft(d,"workoutTrainingSets","woRep","woWeight")};
+  $("addWorkoutSet").onclick=()=>appendTrainingSet("workoutTrainingSets","woRep","woWeight",d.weight);
   $("woSave").onclick=async()=>{
     const s=currentTrainingSetCount("workoutTrainingSets");
     const setReps=readSetReps("woRep",s,d.reps);
@@ -1852,11 +1758,8 @@ function showWorkoutStep(){
     const r=Math.min(...setReps);
     const old=d.weight;
     const top=Math.max(...setWeights,0);
-    if(setWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Gewichte aller Sätze eintragen.");return}
     const trainingNote=await askTrainingNote(d);
     if(trainingNote===null)return;
-    const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
-    const previousDrafts=detachSetDraft(d);
     d.weight=top;
     d.logs.unshift({
       date:new Date().toISOString(),
@@ -1866,7 +1769,6 @@ function showWorkoutStep(){
       reps:r,
       setReps:setReps,
       setWeights:setWeights,
-    setTimestamps,
       warmupFirst:true,
       trainingNote:trainingNote.text,
     trainingDecision:trainingNote.decision,
@@ -1874,7 +1776,7 @@ function showWorkoutStep(){
       success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true}),
       up:top>old
     });
-    if(!persist()){d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;return}
+    if(!persist()){d.logs.shift();d.weight=old;return}
     alert(coachComparison(d,d.logs[0],d.logs[1]));
     workout.index++;
     if(workout.index>=workout.deviceIds.length)finishWorkout();
