@@ -236,6 +236,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .plannerExercise span{display:block;min-width:0}.plannerExercise small{display:block;color:#475569;font-size:12px;line-height:1.5;margin-top:3px}
 .plannerSaved{border:2px solid #16a34a;border-radius:12px;background:#f0fdf4;color:#14532d;padding:12px;margin:14px 0}
 .plannerSaved .planDevice{color:#172033}
+.todayDevice{display:flex;width:100%;align-items:center;text-align:left;gap:12px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:7px 0;font:inherit;cursor:pointer}.todayDevice>span:nth-child(2){flex:1;min-width:0}.todayDevice small{display:block;color:#475569;margin-top:3px}.todayStatus{font-size:23px;font-weight:900;color:#64748b}.todayDone{background:#f0fdf4;border-color:#86efac}.todayDone .todayStatus{color:#15803d}.todayChoice{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #e5e7eb;color:#172033;cursor:pointer}.todayChoice input{width:20px;height:20px;accent-color:#15803d;flex:none}
 </style>
 </head>
 <body>
@@ -255,6 +256,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 </div>
 
 <div id="homeActions" class="card">
+  <section id="todayList" class="planCard" aria-label="Heuteliste"></section>
   <div id="nextPlanCard" class="planCard"><h3>🏋️ Mein Training zusammenstellen</h3><div id="nextPlanSummary" class="small"></div><div id="planConfigurator"></div><div id="nextPlanDevices"></div><div class="planActions"><button class="secondary" id="openPlanCalendar">Im Kalender anzeigen</button></div></div><button class="full" id="startWorkoutBtn">Training starten 💪</button><button class="secondary full" id="calendarBtn" style="margin-top:10px">📅 Trainingskalender</button><button class="secondary full" id="aiAnalysisBtn" style="margin-top:10px">🤖 KI-Auswertung</button>
 </div>
 
@@ -933,6 +935,7 @@ function showHome(){
   $("homeActions").style.display="block";
   window.scrollTo({top:0,behavior:"smooth"});
   renderNextPlan();
+  renderTodayList();
 }
 function showAddDevice(){
   planEntryMode=false;
@@ -1105,6 +1108,51 @@ function plannerCandidates(){
   return {d,primary,secondary,score};
  }).sort((a,b)=>b.score-a.score);
 }
+
+function todayExerciseRank(d){
+ const n=normName(d.name),g=plannerPrimaryGroup(d);
+ if(/beinpresse|leg press|hack squat|kniebeug|squat/.test(n))return 10;
+ if(/schragbank|schrag.*druck|incline.*press/.test(n))return 31;
+ if(/bankdruck|bench press|chest press|brustpresse/.test(n))return 30;
+ if(/klimmzug|pull.?up|chin.?up/.test(n))return 20;
+ if(/pulldown|fulldown|latziehen/.test(n))return 32;
+ if(/seitheben|lateral raise|shrug|schulterheben/.test(n))return 70;
+ if(isReverseFly(d))return 65;
+ if(/row|rudern/.test(n)&&!/t.bar/.test(n))return 33;
+ if(/shoulder press|schulterdruck/.test(n))return 40;
+ if(/butterfly|pec fly|chest fly/.test(n))return 60;
+ if(/leg curl|leg extension|beinstreck|beinbeug|glute/.test(n))return 55;
+ if(/abduk|adduk|abduc|adduc|wade|calf/.test(n))return 75;
+ if(g==="Bizeps"||g==="Trizeps")return 85;
+ if(g==="Bauch & Rumpf"||/roman chair|crunch|rotation/.test(n))return 95;
+ return g==="Beine"?50:g==="Schultern"?70:50;
+}
+function sortedTodayIds(ids){
+ return [...new Set(ids)].map(id=>activeDevices().find(d=>d.id===id)).filter(Boolean)
+ .sort((a,b)=>todayExerciseRank(a)-todayExerciseRank(b)).map(d=>d.id);
+}
+let todayPickerOpen=false;
+function renderTodayList(){
+ const box=$("todayList");if(!box)return;
+ const key=dateKey(new Date()),p=getCustomPlan(key)||{groups:[],deviceIds:[]};
+ const ids=sortedTodayIds(p.deviceIds||[]),done=new Set(getTodayPlanSession()?.completed||[]);
+ const count=ids.filter(id=>done.has(id)).length;
+ const rows=ids.map((id,i)=>{const d=state.devices.find(x=>x.id===id),ok=done.has(id);
+ return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}</small></span><span aria-hidden="true">›</span></button>`;}).join("");
+ const picker=todayPickerOpen?BODY_GROUPS.map(g=>{const ds=activeDevices().filter(d=>plannerPrimaryGroup(d)===g);return ds.length?`<h4 class="plannerHeading">${esc(g)}</h4>${ds.map(d=>`<label class="todayChoice"><input type="checkbox" data-today-pick="${esc(d.id)}" ${ids.includes(d.id)?'checked':''}> <span>${esc(d.name)}</span></label>`).join("")}`:"";}).join(""):"";
+ box.innerHTML=`<h3>🏋️ Meine Heuteliste</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
+ $("todayPickToggle").onclick=()=>{todayPickerOpen=!todayPickerOpen;renderTodayList()};
+ box.querySelectorAll("[data-today-open]").forEach(el=>el.onclick=()=>{todayPickerOpen=false;openPlannedDevice(el.dataset.todayOpen)});
+ box.querySelectorAll("[data-today-pick]").forEach(el=>el.onchange=()=>{
+ const id=el.dataset.todayPick, next=el.checked?[...ids,id]:ids.filter(x=>x!==id);
+ const ordered=sortedTodayIds(next);
+ const groups=[...new Set(ordered.map(id=>plannerPrimaryGroup(state.devices.find(d=>d.id===id))))];
+ try{saveCustomPlan(key,{...p,groups,deviceIds:ordered});}catch(e){alert("Auswahl konnte nicht gespeichert werden.");renderTodayList();return}
+ if(plannerDate===key){plannerGroups=groups;plannerChosen=ordered;renderNextPlan()}
+ renderTodayList();
+ });
+}
+
 function renderNextPlan(){
  const box=$("planConfigurator"),summary=$("nextPlanSummary"),list=$("nextPlanDevices");if(!box)return;
  const saved=getCustomPlan(plannerDate);
@@ -1117,7 +1165,7 @@ function renderNextPlan(){
  list.innerHTML=`<h4 class="plannerHeading">Übung auswählen (${candidates.length})</h4>`+ (candidates.length?candidates.map(({d,primary,secondary})=>`<div class="plannerExercise"><button type="button" class="plannerOpen" data-open-device="${esc(d.id)}"><b>${esc(d.name)} ›</b><small>${primary.length?'🔴 '+esc(primary.join(', ')):''}${secondary.length?' 🟡 '+esc(secondary.join(', ')):''}</small><small>${esc(planReason(d))}</small></button><button type="button" class="plannerAdd ${plannerChosen.includes(d.id)?'added':''}" data-pick="${esc(d.id)}" aria-pressed="${plannerChosen.includes(d.id)}">${plannerChosen.includes(d.id)?'✓ Im Plan':'+ Plan'}</button></div>`).join(''):'<p>Keine passenden eingeblendeten Geräte gefunden.</p>')+`<div class="planActions"><button id="plannerSave" class="full" type="button">💾 Meine Auswahl speichern (${plannerChosen.length})</button></div>`;
  list.querySelectorAll('[data-open-device]').forEach(el=>el.onclick=()=>{planEntryMode=false;showDevice(el.dataset.openDevice)});
  list.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{const id=el.dataset.pick;plannerChosen=plannerChosen.includes(id)?plannerChosen.filter(x=>x!==id):[...plannerChosen,id];el.classList.toggle('added',plannerChosen.includes(id));el.textContent=plannerChosen.includes(id)?'✓ Im Plan':'+ Plan';el.setAttribute('aria-pressed',String(plannerChosen.includes(id)));$("plannerSave").textContent=`💾 Meine Auswahl speichern (${plannerChosen.length})`});
- $("plannerSave").onclick=()=>{if(!plannerChosen.length){alert('Bitte mindestens ein Gerät auswählen.');return}saveCustomPlan(plannerDate,{groups:[...plannerGroups],deviceIds:[...plannerChosen]});renderNextPlan()};
+ $("plannerSave").onclick=()=>{if(!plannerChosen.length){alert('Bitte mindestens ein Gerät auswählen.');return}saveCustomPlan(plannerDate,{groups:[...plannerGroups],deviceIds:plannerDate===dateKey(new Date())?sortedTodayIds(plannerChosen):[...plannerChosen]});renderNextPlan();renderTodayList()};
  if(saved){
   const ids=(saved.deviceIds||[]).filter(id=>state.devices.some(d=>d.id===id&&!isHiddenDevice(d)));
   const isToday=plannerDate===dateKey(new Date());
@@ -1525,7 +1573,7 @@ function startWorkout(){
     alert("Lege zuerst mindestens ein Gerät an.");
     return;
   }
-  const today=getTodayPlanSession();const ids=today?today.deviceIds.filter(id=>!today.completed.includes(id)):plannerDate===dateKey(new Date())?plannerChosen:[];
+  const today=getTodayPlanSession();const ids=today?sortedTodayIds(today.deviceIds).filter(id=>!today.completed.includes(id)):plannerDate===dateKey(new Date())?plannerChosen:[];
   if(!ids.length){alert("Bitte stelle zuerst für heute einen Trainingsplan zusammen und speichere ihn.");return;}
   workout={active:true,index:0,deviceIds:ids};
   showWorkoutStep();
