@@ -1624,7 +1624,7 @@ if(planEntryMode && getTodayPlanSession()){
     }else{
       showDevice(id);
     }
-  }
+  }else{d.logs.shift();d.weight=old;}
 }
 async function deleteDevice(id){
   if(!confirm("Gerät wirklich löschen?"))return;
