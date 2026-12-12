@@ -668,14 +668,24 @@ function detachSetDraft(d){
  if(Object.keys(day).length)next[k]=day;else delete next[k];
  state.setDrafts=next;return old;
 }
-function chronologicalSetEntries(entries){
+function chronologicalSetEntries(entries,day){
  const result=[];
  entries.forEach(({d,log})=>{
   const reps=repsArray(log,d),weights=setWeightsArray(log,d);
   (log.setTimestamps||[]).forEach((t,i)=>{
    if(t?.source!=="set"||!t.savedAt||i>=reps.length)return;
    const ms=new Date(t.savedAt).getTime();if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0});
+   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0,pending:false});
+  });
+ });
+ Object.entries(state.setDrafts?.[day]||{}).forEach(([id,draft])=>{
+  const d=state.devices.find(x=>x.id===id);
+  if(!d)return;
+  (draft.rows||[]).forEach((row,i)=>{
+   if(!row?.savedAt)return;
+   const ms=new Date(row.savedAt).getTime();
+   if(!Number.isFinite(ms))return;
+   result.push({name:d.name,i,reps:row.reps,weight:row.weight,ms,warmup:i===0,pending:true});
   });
  });
  return result.sort((a,b)=>a.ms-b.ms);
@@ -740,10 +750,12 @@ function buildAnalysisPrompt(){
     lines.push(`Zielbereich: ${targetLabel(d)} Wiederholungen pro schwerem Arbeitssatz; ${isAssistedPullup(d)?"Unterstützungsschritt (bei Fortschritt abziehen)":"Steigerungsschritt"}: ${fmt(d.step)} kg`);
     lines.push("");
   });
-  const timeline=chronologicalSetEntries(entries);
-  if(timeline.length){lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${x.warmup?"Aufwärmsatz":"Satz "+(x.i+1)} · ${fmt(x.weight)} kg × ${x.reps}`));}
-  const pending=state.setDrafts?.[day]||{};
-  if(Object.keys(pending).length){lines.push("NOCH NICHT ABGESCHLOSSENE ÜBUNGEN (nur gespeicherte Einzelsätze, nicht als abgeschlossen werten):");Object.entries(pending).forEach(([id,draft])=>{const d=state.devices.find(x=>x.id===id);if(!d)return;(draft.rows||[]).forEach((row,i)=>{if(row?.savedAt)lines.push(`${d.name} · ${i===0?"Aufwärmsatz":"Arbeitssatz "+i} · ${fmt(row.weight)} kg × ${row.reps} · ${new Date(row.savedAt).toLocaleTimeString("de-DE")}`)});});}
+  const timeline=chronologicalSetEntries(entries,day);
+  if(timeline.length){
+    lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");
+    if(timeline.some(x=>x.pending))lines.push("Offene Übungen anhand ihrer gespeicherten Sätze berücksichtigen und nicht als abgeschlossen werten.");
+    timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${x.warmup?"Aufwärmsatz":"Satz "+(x.i+1)} · ${fmt(x.weight)} kg × ${x.reps}${x.pending?" · Übung offen":""}`));
+  }
   return lines.join("\n");
 }
 function openAiAnalysis(){

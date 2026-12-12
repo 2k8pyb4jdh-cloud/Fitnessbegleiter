@@ -1,4 +1,4 @@
-const CACHE = "fitness-v9-4-einzelsatz-v2";
+const CACHE = "fitness-v9-4-einzelsatz-v2-chronologie";
 const ASSETS = [
   "./",
   "./index.html",
