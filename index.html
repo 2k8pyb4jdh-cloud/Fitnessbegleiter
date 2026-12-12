@@ -1625,7 +1625,7 @@ async function showDevice(id){
   $("deviceList").querySelectorAll("[data-edit-log]").forEach(el=>el.onclick=()=>editTrainingLog(d.id,Number(el.dataset.editLog)));
   bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id);
   $("s_"+d.id).value=currentTrainingSetCount("detailTrainingSets");
-  $("addDetailSet").onclick=()=>{appendTrainingSet("detailTrainingSets","sr_"+d.id,"sw_"+d.id,d.weight,"s_"+d.id);bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id")};
+  $("addDetailSet").onclick=()=>{appendTrainingSet("detailTrainingSets","sr_"+d.id,"sw_"+d.id,d.weight,"s_"+d.id);bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id)};
   $("saveTraining").onclick=()=>saveTraining(d.id);
   $("showMuscles").onclick=()=>openMuscles(d.id,"detail");
   $("editDevice").onclick=()=>showEditDevice(d.id);
