@@ -240,13 +240,14 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .coachNote,.coachSignal{border-radius:8px;padding:8px;margin-top:8px;font-size:13px;overflow-wrap:anywhere;white-space:normal}.coachNote{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc}.coachSignal{border:1px solid #cbd5e1;color:#172033;background:#f8fafc}.coachSignal.green{background:#f0fdf4;color:#14532d}.coachSignal.yellow{background:#fefce8;color:#713f12}.coachSignal.red{background:#fef2f2;color:#991b1b}.coachVolume{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.coachSignal small,.coachNote small{color:inherit;display:block;margin-top:4px}#dailyBalance[hidden]{display:none}
 .trainingNoteDialog{box-sizing:border-box;width:min(92vw,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.trainingNoteDialog::backdrop{background:rgba(15,23,42,.62)}.trainingNoteForm h2{color:#172033;margin:0 0 10px}.trainingNoteForm .small{color:#475569}.trainingNoteForm fieldset{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:12px 0}.trainingNoteForm legend{color:#172033;font-weight:700}.trainingNoteForm .noteOption{display:flex;align-items:center;gap:12px;padding:10px 4px;color:#172033}.trainingNoteForm .noteOption input{width:20px;height:20px;flex:none;accent-color:#15803d;margin:0}.trainingNoteForm textarea{box-sizing:border-box;width:100%;font-size:16px;color:#172033;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:10px;resize:vertical}.trainingNoteForm>button{margin-top:10px}
 .neutralTrainingNote{background:#f1f3f5;color:#172033;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;line-height:1.45;text-align:left}.neutralTrainingNote b{display:block;margin-bottom:4px}.neutralTrainingNote small{display:block;color:#475569;margin-top:4px;font-size:12px}
+#addDetailSet[hidden],#addWorkoutSet[hidden]{display:none!important}.methodPicker{margin:12px 0}.methodPicker fieldset{border:0;padding:0;margin:0}.methodPicker legend{font-weight:800;margin-bottom:8px}.methodChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.methodChoices button{margin:0;padding:11px 4px;line-height:1.2;font-size:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033}.methodChoices button[aria-pressed="true"]{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.methodChoices button:disabled{opacity:.55}.methodChoices button[aria-pressed="true"]:disabled{opacity:1}.methodHint{font-size:13px;margin:8px 0;line-height:1.4}.setRepGrid .methodStage{background:#e8f0fe;color:#172033}.setRepGrid.specialSets{grid-template-columns:repeat(2,minmax(0,1fr))}.methodTag{font-size:12px;color:#475569;font-weight:700}
 .singleSetSave{margin-top:8px}.singleSetStatus{font-size:12px;color:#475569;margin-top:5px}.singleSetStatus.saved{color:#166534;font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.4 – Einzelsätze</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.5 – Trainingsmethoden</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -537,7 +538,53 @@ function renderStats(){
 
 const TRAINING_SETS=4;
 function trainingSetCount(){return TRAINING_SETS}
-function trainingSetLabel(i){return i===0?"Aufwärmsatz":"Arbeitssatz "+i}
+const TRAINING_METHODS={
+ classic:{label:"Klassisch 3×8",count:4,hint:"1 Aufwärmsatz und 3 Arbeitssätze mit deinem gewohnten Wiederholungsziel."},
+ drop:{label:"Dropset",count:5,hint:"1 Aufwärmsatz, 3 Arbeitssätze, danach mindestens eine Dropset-Stufe. Gewicht der Absenkungen selbst eintragen; weitere Stufen bei Bedarf hinzufügen."},
+ stair:{label:"3–7 Treppe",count:6,hint:"1 Aufwärmsatz, danach 5 Stufen mit Ziel 3 / 4 / 5 / 6 / 7 Wiederholungen am gleichen Arbeitsgewicht. Tatsächliche Wiederholungen eintragen."}
+};
+function validMethod(m){return Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?m:"classic"}
+function methodLabel(m){return m&&Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?TRAINING_METHODS[m].label:"Nicht erfasst (Alteintrag)"}
+function selectedMethod(d){return validMethod(getSetDraft(d)?.method)}
+function isSpecial(log){return log?.method==="drop"||log?.method==="stair"}
+function methodSetCount(d){return TRAINING_METHODS[selectedMethod(d)].count}
+function methodTarget(d){return selectedMethod(d)==="stair"?"3 / 4 / 5 / 6 / 7":selectedMethod(d)==="drop"?targetLabel(d)+" + Drop":targetLabel(d)}
+function trainingSetLabel(i,method="classic",warmup=true){
+ if(warmup&&i===0)return "Aufwärmsatz";
+ if(!warmup)return "Satz "+(i+1);
+ if(method==="drop"&&i>=4)return "Drop-Stufe "+(i-3);
+ if(method==="stair"&&i<=5)return "Stufe "+i+" · Ziel "+(i+2);
+ return "Arbeitssatz "+i;
+}
+function methodPickerHtml(d){
+ return `<div class="methodPicker"><fieldset><legend>Trainingsmethode</legend><div class="methodChoices">${Object.entries(TRAINING_METHODS).map(([m,v])=>`<button type="button" data-training-method="${m}" aria-pressed="false">${v.label}</button>`).join("")}</div></fieldset><div class="methodHint" aria-live="polite"></div></div>`;
+}
+function bindMethodPicker(d,root,containerId,repPrefix,weightPrefix,countId,targetId,addId){
+ const buttons=Array.from(root.querySelectorAll("[data-training-method]"));
+ const paint=()=>{
+  const m=selectedMethod(d),locked=(getSetDraft(d)?.rows||[]).some(row=>row?.savedAt);
+  buttons.forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.trainingMethod===m));b.disabled=locked&&b.dataset.trainingMethod!==m});
+  root.querySelector(".methodHint").textContent=TRAINING_METHODS[m].hint+(locked?" · Methode für gespeicherte Sätze festgelegt.":"");
+  $(countId).value=currentTrainingSetCount(containerId);
+  $(targetId).value=methodTarget(d);
+  $(addId).hidden=m==="stair";
+  $(addId).textContent=m==="drop"?"＋ Weitere Drop-Stufe hinzufügen":"＋ Weiteren Arbeitssatz hinzufügen";
+ };
+ buttons.forEach(b=>b.onclick=()=>{
+  const m=b.dataset.trainingMethod;
+  if(m===selectedMethod(d)||(getSetDraft(d)?.rows||[]).some(row=>row?.savedAt))return;
+  const count=currentTrainingSetCount(containerId);
+  const changedWeight=readSetWeights(weightPrefix,count,d.weight).some((w,i)=>Number.isFinite(w)&&w!==(i===0?Math.round(Number(d.weight)*.5*2)/2:selectedMethod(d)==="drop"&&i>=4?NaN:Number(d.weight)));
+  if((readSetReps(repPrefix,count,d.reps).some(Number.isFinite)||changedWeight||count>methodSetCount(d))&&!confirm("Methode wechseln? Noch nicht gespeicherte Eingaben werden verworfen."))return;
+  if(!storeSetDraft(d,{method:m,rows:[]}))return;
+  $(containerId).innerHTML=draftSetInputs(d,repPrefix,weightPrefix);
+  bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);
+  paint();
+ });
+ bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);
+ $(addId).onclick=()=>{if(selectedMethod(d)==="stair")return;appendTrainingSet(containerId,repPrefix,weightPrefix,d.weight,countId,selectedMethod(d));bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);paint()};
+ paint();
+}
 function applyFourSetDefault(){
   let changed=false;
   state.devices.forEach(d=>{if(Number(d.sets)!==TRAINING_SETS){d.sets=TRAINING_SETS;changed=true}});
@@ -570,7 +617,7 @@ function topSetReps(log,d){
   weights.forEach((w,i)=>{if(w===top)best=Math.max(best,Number(reps[i])||0)});
   return best;
 }
-function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWeight){
+function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWeight,method="classic",warmup=true){
   const count=Math.max(1,Number(sets)||1);
   const reps=Array.isArray(values)&&values.length?values:Array.from({length:count},()=>"");
   // Aufwärmsatz: 50 % des empfohlenen Arbeitsgewichts, auf 0,5 kg gerundet.
@@ -578,26 +625,26 @@ function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWei
   const workWeight=Number(defaultWeight)||0;
   const warmupWeight=Math.round(workWeight*0.5*2)/2;
   const ws=Array.isArray(weights)&&weights.length?weights:Array.from({length:count},(_,i)=>i===0?warmupWeight:workWeight);
-  return `<div class="setRepGrid">${Array.from({length:count},(_,i)=>`
-    <div class="${i===0?'warmupSet':'workSet'}">
-      <div class="setHeading">${trainingSetLabel(i)}</div>
+  return `<div class="setRepGrid ${method==="classic"?"":"specialSets"}">${Array.from({length:count},(_,i)=>`
+    <div class="${warmup&&i===0?'warmupSet':'workSet'+(method==="stair"||method==="drop"&&i>=4?" methodStage":"")}">
+      <div class="setHeading">${trainingSetLabel(i,method,warmup)}</div>
       <div><label>Gewicht (kg)</label>
-      <input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${Number(ws[i]??defaultWeight)||0}"></div>
+      <input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${ws[i]===""?"":Number(ws[i]??defaultWeight)||0}"></div>
       <div><label>Wiederholungen</label>
       <input id="${prefix}_${i}" type="number" inputmode="numeric" min="0" value="${reps[i]===undefined||reps[i]===null?"":reps[i]}"></div>
     </div>`).join("")}</div>`;
 }
 // Zusätzliche Arbeitssätze nur für das aktuelle Training; keine Änderung der Gerätevorgaben.
-function appendTrainingSet(containerId,repPrefix,weightPrefix,defaultWeight,countInputId){
+function appendTrainingSet(containerId,repPrefix,weightPrefix,defaultWeight,countInputId,method="classic"){
   const container=$(containerId);
   const grid=container?.querySelector(".setRepGrid");
   if(!grid)return;
   const i=grid.children.length;
   if(i>=20){alert("Maximal 20 Sätze pro Training.");return}
   const card=document.createElement("div");
-  card.className="workSet";
-  card.innerHTML=`<div class="setHeading">${trainingSetLabel(i)}</div>
-    <div><label>Gewicht (kg)</label><input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${Number(defaultWeight)||0}"></div>
+  card.className="workSet"+(method==="drop"?" methodStage":"");
+  card.innerHTML=`<div class="setHeading">${trainingSetLabel(i,method)}</div>
+    <div><label>Gewicht (kg)</label><input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${method==="drop"?"":Number(defaultWeight)||0}"></div>
     <div><label>Wiederholungen</label><input id="${repPrefix}_${i}" type="number" inputmode="numeric" min="0" value=""></div>`;
   grid.appendChild(card);
   if(countInputId && $(countInputId))$(countInputId).value=i+1;
@@ -618,15 +665,15 @@ function storeSetDraft(d,draft){
 }
 function setDraftProgress(d){
  const rows=getSetDraft(d)?.rows||[],n=rows.filter(x=>x?.savedAt).length;
- return n?" · "+n+" von "+Math.max(exerciseSetCount(d),rows.length)+" Sätzen gespeichert":"";
+ return n?" · "+n+" von "+Math.max(methodSetCount(d),rows.length)+" Sätzen gespeichert":"";
 }
 function draftSetInputs(d,repPrefix,weightPrefix){
- const rows=getSetDraft(d)?.rows||[],count=Math.max(exerciseSetCount(d),rows.length);
- const weights=Array.from({length:count},(_,i)=>rows[i]?.weight??(i===0?Math.round(Number(d.weight)*.5*2)/2:Number(d.weight)));
+ const method=selectedMethod(d),rows=getSetDraft(d)?.rows||[],count=Math.max(methodSetCount(d),rows.length);
+ const weights=Array.from({length:count},(_,i)=>rows[i]?.weight??(i===0?Math.round(Number(d.weight)*.5*2)/2:method==="drop"&&i>=4?"":Number(d.weight)));
  const reps=Array.from({length:count},(_,i)=>rows[i]?.reps??"");
- return setInputsHtml(repPrefix,count,d.reps,reps,weightPrefix,weights,d.weight);
+ return setInputsHtml(repPrefix,count,d.reps,reps,weightPrefix,weights,d.weight,method);
 }
-function bindSetDraft(d,containerId,repPrefix,weightPrefix){
+function bindSetDraft(d,containerId,repPrefix,weightPrefix,onSave){
  const grid=$(containerId)?.querySelector(".setRepGrid");if(!grid)return;
  Array.from(grid.children).forEach((card,i)=>{
   if(card.querySelector(".singleSetSave"))return;
@@ -648,7 +695,7 @@ function bindSetDraft(d,containerId,repPrefix,weightPrefix){
    const rows=[...(getSetDraft(d)?.rows||[])];
    const previous=rows[i];
    rows[i]={weight:w,reps,savedAt:previous?.savedAt||new Date().toISOString()};
-   if(storeSetDraft(d,{rows}))paint();
+   if(storeSetDraft(d,{...getSetDraft(d),method:selectedMethod(d),rows})){paint();onSave?.()}
   };
   rep.addEventListener("input",paint);weight.addEventListener("input",paint);paint();
  });
@@ -675,7 +722,7 @@ function chronologicalSetEntries(entries,day){
   (log.setTimestamps||[]).forEach((t,i)=>{
    if(t?.source!=="set"||!t.savedAt||i>=reps.length)return;
    const ms=new Date(t.savedAt).getTime();if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0,pending:false});
+   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0,hasWarmup:log.warmupFirst===true,pending:false,method:log.method});
   });
  });
  Object.entries(state.setDrafts?.[day]||{}).forEach(([id,draft])=>{
@@ -685,7 +732,7 @@ function chronologicalSetEntries(entries,day){
    if(!row?.savedAt)return;
    const ms=new Date(row.savedAt).getTime();
    if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:row.reps,weight:row.weight,ms,warmup:i===0,pending:true});
+   result.push({name:d.name,i,reps:row.reps,weight:row.weight,ms,warmup:i===0,hasWarmup:true,pending:true,method:draft.method});
   });
  });
  return result.sort((a,b)=>a.ms-b.ms);
@@ -721,7 +768,8 @@ function buildAnalysisPrompt(){
     "Du bist mein persönlicher Trainingsanalyst.",
     `Analysiere AUSSCHLIESSLICH meinen letzten Trainingstag: ${date}.`,
     "Bewerte ausschließlich die nachfolgend an diesem Tag tatsächlich trainierten Geräte und Leistungen.",
-    "Bewerte Gewicht UND Wiederholungen jedes einzelnen Satzes getrennt. Bei neu gespeicherten Einträgen ist Satz 1 ausdrücklich ein Aufwärmsatz; Sätze 2 bis 4 sind Arbeitssätze. Den Aufwärmsatz bei Progressionsentscheidungen nicht berücksichtigen. Bei älteren Einträgen keine Aufwärmsatz-Zuordnung erfinden.",
+    "Bewerte Gewicht UND Wiederholungen jedes einzelnen Satzes getrennt. Bei neu gespeicherten Einträgen ist Satz 1 ausdrücklich ein Aufwärmsatz; die übrigen Sätze oder Stufen richten sich nach der gewählten Trainingsmethode. Den Aufwärmsatz bei Progressionsentscheidungen nicht berücksichtigen. Bei älteren Einträgen keine Aufwärmsatz-Zuordnung erfinden.",
+    "Trainingsmethoden getrennt bewerten: Klassisch 3×8 nach doppelter Progression; Dropset mit 3 regulären Arbeitssätzen und zusätzlichen Absenkungen separat; 3–7 Treppe als zusammenhängenden Block mit Ziel 3/4/5/6/7 bei gleichem Gewicht bewerten. Keine Stufen als gleichwertige klassische Arbeitssätze oder verfehlte Achterziele behandeln. Keine automatische Gewichtssteigerung aus Intensitätstechniken ableiten. Bei Alteinträgen ohne Methode keine Methode erfinden.",
     "Gib pro trainiertem Gerät eine kurze, konkrete Bewertung und eine Empfehlung für das nächste Training.",
     "SONDERREGEL KLIMMZÜGE: Die erfassten Kilogramm sind Geräteunterstützung. WENIGER kg bedeutet höhere Belastung. Bei Erreichen des oberen Zielbereichs in allen schweren Arbeitssätzen ausschließlich für Klimmzüge eine Verringerung der Unterstützung um den kleinsten Schritt empfehlen, niemals eine Erhöhung. Für alle anderen Geräte gelten die normalen Steigerungsregeln.",
     "Nutze doppelte Progression: Gewicht erst erhöhen, wenn alle dokumentierten schweren Arbeitssätze das obere Ende des jeweiligen Zielbereichs mit sauberer Technik erreichen. Aufwärmsätze mit geringerem Gewicht nicht mitrechnen. Nach Steigerung darf die Wiederholungszahl zum unteren Ende zurückkehren.",
@@ -742,19 +790,20 @@ function buildAnalysisPrompt(){
     const timeLabel=Number.isNaN(savedAt.getTime())?"unbekannt":savedAt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     lines.push(`### ${i+1}. ${d.name} (${d.muscle})`);
     lines.push(`Reihenfolge: ${i+1} von ${entries.length}; gespeichert um: ${timeLabel} Uhr`);
+    lines.push(`Trainingsmethode: ${methodLabel(log.method)}`);
     lines.push(`Sätze: ${setDetailText(log,d)}`);
     if(log.trainingNote)lines.push(`Persönliche Trainingsnotiz: ${log.trainingNote}`);
     (log.setTimestamps||[]).forEach((t,i)=>{if(t?.source==="set")lines.push(`Satz ${i+1} einzeln gespeichert: ${new Date(t.savedAt).toLocaleTimeString("de-DE")} Uhr`)});
-    if(log.warmupFirst===true)lines.push("Satz 1: Aufwärmsatz. Alle folgenden Sätze: Arbeitssätze.");
+    if(log.warmupFirst===true)lines.push(repsArray(log,d).map((_,i)=>"Satz "+(i+1)+": "+trainingSetLabel(i,validMethod(log.method))).join("; "));
     lines.push(isAssistedPullup(d)?`Klimmzug-Unterstützung (kg; weniger ist schwerer): ${setDetailText(log,d)}`:`Höchstes Satzgewicht: ${fmt(topSetWeight(log,d))} kg`);
-    lines.push(`Zielbereich: ${targetLabel(d)} Wiederholungen pro schwerem Arbeitssatz; ${isAssistedPullup(d)?"Unterstützungsschritt (bei Fortschritt abziehen)":"Steigerungsschritt"}: ${fmt(d.step)} kg`);
+    lines.push(`Zielbereich: ${log.method==="stair"?"3/4/5/6/7 Wiederholungen je Stufe":log.method==="drop"?targetLabel(d)+" Wiederholungen für reguläre Arbeitssätze, Drop-Stufen separat":targetLabel(d)+" Wiederholungen pro schwerem Arbeitssatz"}; ${isAssistedPullup(d)?"Unterstützungsschritt (bei Fortschritt abziehen)":"Steigerungsschritt"}: ${fmt(d.step)} kg`);
     lines.push("");
   });
   const timeline=chronologicalSetEntries(entries,day);
   if(timeline.length){
     lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");
     if(timeline.some(x=>x.pending))lines.push("Offene Übungen anhand ihrer gespeicherten Sätze berücksichtigen und nicht als abgeschlossen werten.");
-    timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${x.warmup?"Aufwärmsatz":"Satz "+(x.i+1)} · ${fmt(x.weight)} kg × ${x.reps}${x.pending?" · Übung offen":""}`));
+    timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${methodLabel(x.method)} · ${trainingSetLabel(x.i,validMethod(x.method),x.hasWarmup)} · ${fmt(x.weight)} kg × ${x.reps}${x.pending?" · Übung offen":""}`));
   }
   return lines.join("\n");
 }
@@ -811,6 +860,7 @@ function targetRange(d){
 }
 function targetLabel(d){const r=targetRange(d);return r.min===r.max?String(r.max):`${r.min}–${r.max}`}
 function progressionCheck(d,log){
+  if(isSpecial(log))return false;
  const {max}=targetRange(d),weights=setWeightsArray(log,d),reps=repsArray(log,d);
  // New 4-set sessions: first set is explicitly a warmup; legacy logs keep previous behavior.
  const start=log?.warmupFirst===true?1:0;
@@ -822,6 +872,7 @@ function progressionAdvice(d){
  const range=targetRange(d);
  if(!d.logs?.length)return {good:false,title:`Startgewicht: ${fmt(d.weight)} kg`,text:`Zielbereich ${targetLabel(d)} Wiederholungen. Starte mit sauberer Technik.`};
  const last=d.logs[0],top=topSetWeight(last,d),step=Number(d.step)||0;
+  if(isSpecial(last))return {good:false,title:`➡️ ${fmt(d.weight)} kg reguläres Arbeitsgewicht`,text:"Intensitätstechnik separat bewerten; keine automatische Steigerung."};
  const ready=progressionCheck(d,last);
  if(isAssistedPullup(d)){
    if(ready&&step>0){
@@ -1272,7 +1323,7 @@ function coachLatestNote(d){
 }
 function coachRecommendation(d){
  const last=d.logs?.[0], note=coachLatestNote(d), assisted=isAssistedPullup(d), step=Number(d.step)||0;
- const standard=coachWorkSets(d,last).slice(0,3);
+ const standard=isSpecial(last)?[]:coachWorkSets(d,last).slice(0,3);
  const base=standard.length?standard[0].weight:Number(d.weight)||0;
  const n=normName(note?.decision?note.freeText:note?.text||"");
  const result=(level,title,weight,reason)=>({level,title,weight,reason,note,assisted});
@@ -1292,6 +1343,7 @@ function coachRecommendation(d){
    if(/reduzier|senk|weniger gewicht|zu schwer/.test(n)&&!assisted)return result("red","Notiz: Gewicht reduzieren prüfen",base,"Gewicht manuell anpassen.");
    return result("yellow","Notiz hat Vorrang",base,"Vor einer Änderung die Notiz prüfen; keine automatische Steigerung.");
  }
+ if(isSpecial(last))return result("yellow","Intensitätstechnik separat bewerten",base,"Keine automatische Progression aus Dropset oder 3–7 Treppe ableiten.");
  if(!last||standard.length<3||last.warmupFirst!==true)return result("yellow","Gewicht prüfen / halten",base,"Drei eindeutig dokumentierte Arbeitssätze erforderlich.");
  if(assisted)return result("yellow","Unterstützung individuell prüfen",base,"Weniger Hilfe bedeutet mehr Belastung. Ziel: ein freier Klimmzug.");
  const target=isLocalFit(d)||/cable rotation/.test(normName(d.name))?12:targetRange(d).max;
@@ -1306,6 +1358,7 @@ function coachAdviceHtml(d){
  return '<div class="neutralTrainingNote"><b>📝 Meine Notiz</b>'+(note?.text?'<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(note.text)+'</div>'+(date&&!Number.isNaN(date.getTime())?'<small>'+esc(date.toLocaleDateString("de-DE"))+'</small>':""):'<small>Keine Notiz vorhanden</small>')+'</div>';
 }
 function coachComparison(d,current,previous){
+ if(isSpecial(current)||isSpecial(previous))return "Trainingsmethoden separat bewerten: kein direkter Vergleich mit klassischer 3×8-Progression.";
  if(!previous)return "Erster dokumentierter Vergleich: noch keine vorherige Einheit.";
  if(current.warmupFirst!==true||previous.warmupFirst!==true)return "Vergleich eingeschränkt: Aufwärmsätze nicht eindeutig gekennzeichnet.";
  const a=coachWorkSets(d,current).slice(0,3),b=coachWorkSets(d,previous).slice(0,3);
@@ -1322,10 +1375,15 @@ function coachEntries(from,to){
  state.devices.forEach(d=>(d.logs||[]).forEach(log=>{const k=dateKey(log.date);if(k>=from&&k<=to)entries.push({d,log})}));
  return entries;
 }
+function countedWorkSets(d,log){
+ const sets=coachWorkSets(d,log);
+ if(log.method==="stair")return sets.some(s=>s.reps>0)?1:0;
+ return (log.method==="drop"?sets.slice(0,3):sets).filter(s=>s.reps>0).length;
+}
 function coachVolume(entries){
  const groups={};
  entries.forEach(({d,log})=>{
- const g=plannerPrimaryGroup(d),count=coachWorkSets(d,log).filter(s=>s.reps>0).length;
+ const g=plannerPrimaryGroup(d),count=countedWorkSets(d,log);
  groups[g]=(groups[g]||0)+count;
  });
  return groups;
@@ -1333,12 +1391,12 @@ function coachVolume(entries){
 function renderCoachSummary(){
  const today=dateKey(new Date()),week=dateKey(startOfWeek(new Date())),entries=coachEntries(week,today),volume=coachVolume(entries);
  const max=Math.max(1,...Object.values(volume));
- $("weeklyVolumeBody").innerHTML='<p class="planHint">Montag bis heute · direkte dokumentierte Arbeitssätze je Hauptmuskelgruppe. Ältere Einträge ohne Aufwärmkennzeichnung können Aufwärmsätze enthalten.</p>'+BODY_GROUPS.map(g=>'<div class="coachVolume"><span>'+esc(g)+'</span><b>'+(volume[g]||0)+' Sätze</b></div><div class="planProgress"><span style="width:'+((volume[g]||0)/max*100)+'%"></span></div>').join("");
+ $("weeklyVolumeBody").innerHTML='<p class="planHint">Montag bis heute · direkte dokumentierte Arbeitssätze je Hauptmuskelgruppe. Dropset-Stufen zählen nicht zusätzlich; eine 3–7-Treppe zählt als ein Block. Ältere Einträge ohne Aufwärmkennzeichnung können Aufwärmsätze enthalten.</p>'+BODY_GROUPS.map(g=>'<div class="coachVolume"><span>'+esc(g)+'</span><b>'+(volume[g]||0)+' Sätze</b></div><div class="planProgress"><span style="width:'+((volume[g]||0)/max*100)+'%"></span></div>').join("");
  const box=$("dailyBalance"),plan=getTodayPlanSession(),day=entries.filter(x=>dateKey(x.log.date)===today);
  const complete=!!plan?.deviceIds.length&&plan.deviceIds.every(id=>plan.completed.includes(id));
  box.hidden=!complete;
  if(!complete){box.innerHTML="";return}
- const sets=day.reduce((n,x)=>n+coachWorkSets(x.d,x.log).filter(s=>s.reps>0).length,0);
+ const sets=day.reduce((n,x)=>n+countedWorkSets(x.d,x.log),0);
  const prs=new Set();
  day.forEach(({d,log})=>{
  const earlier=(d.logs||[]).filter(x=>dateKey(x.date)<today).flatMap(x=>coachWorkSets(d,x)).filter(s=>s.reps>0);
@@ -1347,7 +1405,7 @@ function renderCoachSummary(){
  });
  const times=day.flatMap(x=>[new Date(x.log.completedAt||x.log.date).getTime(),...(x.log.setTimestamps||[]).filter(t=>t?.source==="set").map(t=>new Date(t.savedAt).getTime())]).filter(Number.isFinite);
  const duration=times.length>=2?Math.round((Math.max(...times)-Math.min(...times))/60000):null;
- box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Arbeitssätze heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeitspanne der gespeicherten Sätze und Abschlüsse</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>';
+ box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Arbeitssätze / 3–7-Blöcke heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeitspanne der gespeicherten Sätze und Abschlüsse</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>';
 }
 
 function renderTodayList(){
@@ -1356,7 +1414,7 @@ function renderTodayList(){
  const ids=sortedTodayIds(p.deviceIds||[]),done=new Set(getTodayPlanSession()?.completed||[]);
  const count=ids.filter(id=>done.has(id)).length;
  const rows=ids.map((id,i)=>{const d=state.devices.find(x=>x.id===id),ok=done.has(id);
- return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}${esc(setDraftProgress(d))}</small>${coachLatestNote(d)?.text?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
+ return `<button type="button" class="todayDevice ${ok?'todayDone':''}" data-today-open="${esc(id)}"><span class="todayStatus" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${i+1}. ${esc(d.name)}</b><small>${esc(plannerPrimaryGroup(d))}${ok?' · Erledigt':''}${getSetDraft(d)?.method?" · "+methodLabel(getSetDraft(d).method):""}${esc(setDraftProgress(d))}</small>${coachLatestNote(d)?.text?`<small style="white-space:pre-wrap;overflow-wrap:anywhere">📝 ${esc(coachLatestNote(d).text)}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}).join("");
  const picker=todayPickerOpen?BODY_GROUPS.map(g=>{const ds=activeDevices().filter(d=>plannerPrimaryGroup(d)===g);return ds.length?`<h4 class="plannerHeading">${esc(g)}</h4>${ds.map(d=>`<label class="todayChoice"><input type="checkbox" data-today-pick="${esc(d.id)}" ${ids.includes(d.id)?'checked':''}> <span>${esc(d.name)}</span></label>`).join("")}`:"";}).join(""):"";
  box.innerHTML=`<h3>Heute</h3><div class="small">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><div class="planHint">${count} von ${ids.length} Übungen erledigt · automatisch sinnvoll sortiert</div><div class="planProgress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length||1}" aria-valuenow="${count}"><span style="width:${ids.length?count/ids.length*100:0}%"></span></div>${rows||'<p class="planHint">Wähle die Geräte für dein heutiges Training aus.</p>'}<button type="button" class="secondary full" id="todayPickToggle" aria-expanded="${todayPickerOpen}">${todayPickerOpen?'Auswahl schließen':'＋ Übungen auswählen / bearbeiten'}</button>${picker}`;
  $("todayPickToggle").onclick=()=>{todayPickerOpen=!todayPickerOpen;renderTodayList()};
@@ -1448,7 +1506,7 @@ function showCalendarDay(k,map=trainingDays()){
   const rows=map[k]||[];
   const label=new Date(k+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
   $("calendarDayDetail").innerHTML=rows.length
-    ? `<b>${label}</b><br>${rows.map(x=>`${esc(x.device.name)} · <b>${setDetailText(x.log,x.device)}</b>`).join("<br>")}`
+    ? `<b>${label}</b><br>${rows.map(x=>`${esc(x.device.name)} · <b>${setDetailText(x.log,x.device)}</b> · ${methodLabel(x.log.method)}`).join("<br>")}`
     : plannedForKey(k) ? `<b>${label}</b><br><b>Dein Trainingsplan</b><br><br>${(getCustomPlan(k)?.deviceIds||[]).map(id=>state.devices.find(d=>d.id===id)).filter(Boolean).map(x=>`• ${esc(x.name)}`).join("<br>")}` : `<b>${label}</b><br>Kein Training gespeichert.`;
 }
 function timerText(s){return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
@@ -1579,7 +1637,7 @@ async function showDevice(id){
       ? `Nächstes Ziel: ${fmt(Number(d.weight)+Number(d.step))} kg`
       : `Gewicht halten: ${fmt(d.weight)} kg`;
 
-  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${setDetailText(x,d)}${x.trainingNote?`<br>📝 ${esc(x.trainingNote)}`:""}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
+  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${setDetailText(x,d)}${x.method?`<br><span class="methodTag">${methodLabel(x.method)}</span>`:""}${x.trainingNote?`<br>📝 ${esc(x.trainingNote)}`:""}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
   const latestLog=d.logs.length?historyRow(d.logs[0],0):"Noch kein Training gespeichert.";
   const olderLogs=d.logs.length>1?d.logs.slice(1).map((x,i)=>historyRow(x,i+1)).join(""):"";
 
@@ -1587,7 +1645,7 @@ async function showDevice(id){
     <div class="deviceHead">
       <div>
         <div class="title">${esc(d.name)}</div>
-        <div class="meta">${esc(d.muscle)} · Ziel ${exerciseSetCount(d)-1} × ${targetLabel(d)} · +${fmt(d.step)} kg</div>
+        <div class="meta">${esc(d.muscle)} · Standardziel ${exerciseSetCount(d)-1} × ${targetLabel(d)} · +${fmt(d.step)} kg</div>
         <div class="prBox">🏆 Bestleistung: ${fmt(bestWeight(d))} kg</div>
       </div>
       <div data-photo-slot="${d.id}"><div class="placeholder">${d.hasPhoto?"Foto<br>wird geladen":"Foto<br>folgt"}</div></div>
@@ -1600,14 +1658,15 @@ async function showDevice(id){
 
     ${planEntryMode?`<div class="prBox" style="margin-top:12px">🗓️ Aktueller Trainingsplan · Nach dem Speichern geht es automatisch zurück zu den übrigen Geräten.</div>`:""}
     <h2 style="margin-top:18px">Training eintragen</h2>
+    ${methodPickerHtml(d)}
     <div class="grid">
       <div>
         <label>Sätze</label>
-        <input id="s_${d.id}" type="number" inputmode="numeric" value="${exerciseSetCount(d)}" readonly>
+        <input id="s_${d.id}" type="number" inputmode="numeric" value="${methodSetCount(d)}" readonly>
       </div>
       <div>
         <label>Ziel-Wiederholungen</label>
-        <input type="number" value="${targetLabel(d)}" readonly>
+        <input id="detailMethodTarget" type="text" value="${methodTarget(d)}" readonly>
       </div>
     </div>
     <label>Gewicht & Wiederholungen je Satz</label>
@@ -1635,9 +1694,7 @@ async function showDevice(id){
   </div>`;
 
   $("deviceList").querySelectorAll("[data-edit-log]").forEach(el=>el.onclick=()=>editTrainingLog(d.id,Number(el.dataset.editLog)));
-  bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id);
-  $("s_"+d.id).value=currentTrainingSetCount("detailTrainingSets");
-  $("addDetailSet").onclick=()=>{appendTrainingSet("detailTrainingSets","sr_"+d.id,"sw_"+d.id,d.weight,"s_"+d.id);bindSetDraft(d,"detailTrainingSets","sr_"+d.id,"sw_"+d.id)};
+  bindMethodPicker(d,$("deviceList"),"detailTrainingSets","sr_"+d.id,"sw_"+d.id,"s_"+d.id,"detailMethodTarget","addDetailSet");
   $("saveTraining").onclick=()=>saveTraining(d.id);
   $("showMuscles").onclick=()=>openMuscles(d.id,"detail");
   $("editDevice").onclick=()=>showEditDevice(d.id);
@@ -1702,7 +1759,7 @@ function editTrainingLog(id,index){
  area.className="card";
  area.style.marginTop="12px";
  area.innerHTML=`<h2>✏️ Training korrigieren</h2><div class="small">Bestehenden Eintrag überschreiben, keinen neuen erstellen.</div>
- <div id="editLogSets">${setInputsHtml("editRep",reps.length,d.reps,reps,"editWeight",weights,log.weight)}</div>
+ <div id="editLogSets">${setInputsHtml("editRep",reps.length,d.reps,reps,"editWeight",weights,log.weight,validMethod(log.method),log.warmupFirst===true)}</div>
  <button class="full" id="confirmLogEdit">Korrektur speichern</button><button class="secondary full" id="cancelLogEdit">Abbrechen</button>`;
  const existing=document.getElementById("logEditArea");if(existing)existing.remove();
  area.id="logEditArea";
@@ -1719,8 +1776,8 @@ function editTrainingLog(id,index){
    log.weight=Math.max(...newWeights,0);
    log.success=progressionCheck(d,log);
    // Recalculate current top weight from the latest recorded session.
-   if(index===0)d.weight=log.weight;
-   log.up=index+1<d.logs.length?log.weight>topSetWeight(d.logs[index+1],d):false;
+   if(index===0&&!isSpecial(log))d.weight=log.weight;
+   log.up=!isSpecial(log)&&index+1<d.logs.length&&!isSpecial(d.logs[index+1])?log.weight>topSetWeight(d.logs[index+1],d):false;
    if(persist())showDevice(id);
  };
  area.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1739,9 +1796,10 @@ async function saveTraining(id){
     const trainingNote=await askTrainingNote(d);
   if(trainingNote===null)return;
     const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
+    const method=selectedMethod(d);
     const previousDrafts=detachSetDraft(d);
 
-  d.weight=top;
+  if(method==="classic")d.weight=top;
   d.logs.unshift({
     date:new Date().toISOString(),
     completedAt:new Date().toISOString(),
@@ -1752,11 +1810,12 @@ async function saveTraining(id){
     setWeights:setWeights,
     setTimestamps,
     warmupFirst:true,
+     method,
     trainingNote:trainingNote.text,
     trainingDecision:trainingNote.decision,
     trainingNoteFreeText:trainingNote.freeText,
-    success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true}),
-    up:top>old
+    success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true,method}),
+    up:method==="classic"&&top>old
   });
 
   if(persist()){
@@ -1832,14 +1891,15 @@ function showWorkoutStep(){
     </div>
 
     <div class="small" style="margin-top:10px">
-      ${last?`Letztes Training: ${setDetailText(last,d)}`:"Noch kein Training gespeichert."}
+      ${last?`Letztes Training: ${methodLabel(last.method)} · ${setDetailText(last,d)}`:"Noch kein Training gespeichert."}
     </div>
     ${coachAdviceHtml(d)}
     <button class="muscleBtn" id="woMuscles">🧍 Muskeln anzeigen</button>
 
+    ${methodPickerHtml(d)}
     <div class="grid" style="margin-top:14px">
-      <div><label style="color:#d1d5db">Sätze</label><input type="number" value="${exerciseSetCount(d)}" readonly></div>
-      <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input type="number" value="${targetLabel(d)}" readonly></div>
+      <div><label style="color:#d1d5db">Sätze</label><input id="workoutMethodCount" type="number" value="${methodSetCount(d)}" readonly></div>
+      <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input id="workoutMethodTarget" type="text" value="${methodTarget(d)}" readonly></div>
     </div>
     <label style="color:#d1d5db">Gewicht & Wiederholungen je Satz</label>
     <div id="workoutTrainingSets">${draftSetInputs(d,"woRep","woWeight")}</div>
@@ -1854,8 +1914,7 @@ function showWorkoutStep(){
 
   $("woMuscles").onclick=()=>openMuscles(d.id,"workout");
   bindRestButtons($("workoutSession"));
-  bindSetDraft(d,"workoutTrainingSets","woRep","woWeight");
-  $("addWorkoutSet").onclick=()=>{appendTrainingSet("workoutTrainingSets","woRep","woWeight",d.weight);bindSetDraft(d,"workoutTrainingSets","woRep","woWeight")};
+  bindMethodPicker(d,$("workoutSession"),"workoutTrainingSets","woRep","woWeight","workoutMethodCount","workoutMethodTarget","addWorkoutSet");
   $("woSave").onclick=async()=>{
     const s=currentTrainingSetCount("workoutTrainingSets");
     const setReps=readSetReps("woRep",s,d.reps);
@@ -1868,8 +1927,9 @@ function showWorkoutStep(){
     const trainingNote=await askTrainingNote(d);
     if(trainingNote===null)return;
     const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
+    const method=selectedMethod(d);
     const previousDrafts=detachSetDraft(d);
-    d.weight=top;
+    if(method==="classic")d.weight=top;
     d.logs.unshift({
       date:new Date().toISOString(),
       completedAt:new Date().toISOString(),
@@ -1880,11 +1940,12 @@ function showWorkoutStep(){
       setWeights:setWeights,
     setTimestamps,
       warmupFirst:true,
+     method,
       trainingNote:trainingNote.text,
     trainingDecision:trainingNote.decision,
     trainingNoteFreeText:trainingNote.freeText,
-      success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true}),
-      up:top>old
+      success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true,method}),
+      up:method==="classic"&&top>old
     });
     if(!persist()){d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;return}
     alert(coachComparison(d,d.logs[0],d.logs[1]));
