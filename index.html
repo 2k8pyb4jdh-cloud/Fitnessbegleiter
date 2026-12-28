@@ -170,6 +170,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .timerActions button{padding:8px 10px;font-size:13px}
 .timerPresets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .timerPresets button{padding:8px 10px}
+.stairTimerPreset{margin:8px 0}.stairTimerPreset[hidden]{display:none!important}.stairTimerPreset button{background:#166534;color:#fff}
 
 
 /* v4.8.1 – Kalender kontrastreicher */
@@ -247,7 +248,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.5 – Trainingsmethoden</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.5.1 – 3–7 Timer</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -538,10 +539,11 @@ function renderStats(){
 
 const TRAINING_SETS=4;
 function trainingSetCount(){return TRAINING_SETS}
+const STAIR_REST_SECONDS=15;
 const TRAINING_METHODS={
  classic:{label:"Klassisch 3×8",count:4,hint:"1 Aufwärmsatz und 3 Arbeitssätze mit deinem gewohnten Wiederholungsziel."},
  drop:{label:"Dropset",count:5,hint:"1 Aufwärmsatz, 3 Arbeitssätze, danach mindestens eine Dropset-Stufe. Gewicht der Absenkungen selbst eintragen; weitere Stufen bei Bedarf hinzufügen."},
- stair:{label:"3–7 Treppe",count:6,hint:"1 Aufwärmsatz, danach 5 Stufen mit Ziel 3 / 4 / 5 / 6 / 7 Wiederholungen am gleichen Arbeitsgewicht. Tatsächliche Wiederholungen eintragen."}
+ stair:{label:"3–7 Treppe",count:6,hint:"1 Aufwärmsatz, danach 5 Stufen mit Ziel 3 / 4 / 5 / 6 / 7 Wiederholungen am gleichen Arbeitsgewicht. 15 Sekunden Pause zwischen den Stufen; der Timer startet beim ersten Speichern der Stufen 1–4 automatisch. Tatsächliche Wiederholungen eintragen."}
 };
 function validMethod(m){return Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?m:"classic"}
 function methodLabel(m){return m&&Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?TRAINING_METHODS[m].label:"Nicht erfasst (Alteintrag)"}
@@ -568,6 +570,7 @@ function bindMethodPicker(d,root,containerId,repPrefix,weightPrefix,countId,targ
   $(countId).value=currentTrainingSetCount(containerId);
   $(targetId).value=methodTarget(d);
   $(addId).hidden=m==="stair";
+  root.querySelectorAll(".stairTimerPreset").forEach(el=>{el.hidden=m!=="stair"});
   $(addId).textContent=m==="drop"?"＋ Weitere Drop-Stufe hinzufügen":"＋ Weiteren Arbeitssatz hinzufügen";
  };
  buttons.forEach(b=>b.onclick=()=>{
@@ -695,7 +698,14 @@ function bindSetDraft(d,containerId,repPrefix,weightPrefix,onSave){
    const rows=[...(getSetDraft(d)?.rows||[])];
    const previous=rows[i];
    rows[i]={weight:w,reps,savedAt:previous?.savedAt||new Date().toISOString()};
-   if(storeSetDraft(d,{...getSetDraft(d),method:selectedMethod(d),rows})){paint();onSave?.()}
+   const method=selectedMethod(d);
+   if(storeSetDraft(d,{...getSetDraft(d),method,rows})){
+    paint();onSave?.();
+    // Nur erstmals gespeicherte Stufen 1–4; keine Aufwärm-, Abschluss- oder Korrekturpause.
+    if(method==="stair"&&i>=1&&i<=4&&!previous?.savedAt&&!rows[i+1]?.savedAt){
+     startRestTimer(STAIR_REST_SECONDS,`3–7 Treppe · nächste Stufe: ${i+3} Wdh.`);
+    }
+   }
   };
   rep.addEventListener("input",paint);weight.addEventListener("input",paint);paint();
  });
@@ -1516,9 +1526,9 @@ function paintTimer(){
 }
 function startRestTimer(seconds=90,label="Bereit für den nächsten Satz"){
   if(timer.handle)clearInterval(timer.handle);
-  timer.seconds=seconds; timer.remaining=seconds; $("timerLabel").textContent=label; paintTimer();
+  timer.seconds=seconds; timer.remaining=seconds; timer.deadline=Date.now()+seconds*1000; timer.label=label; $("timerLabel").textContent=label; paintTimer();
   timer.handle=setInterval(()=>{
-    timer.remaining--; paintTimer();
+    timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000)); paintTimer();
     if(timer.remaining<=0){
       clearInterval(timer.handle);timer.handle=null;
       $("timerLabel").textContent="Weiter geht’s 💪";
@@ -1531,11 +1541,14 @@ function startRestTimer(seconds=90,label="Bereit für den nächsten Satz"){
   },1000);
 }
 function stopRestTimer(){if(timer.handle)clearInterval(timer.handle);timer.handle=null;$("restTimer").style.display="none"}
+function stairTimerButtonHtml(d){
+  return `<div class="stairTimerPreset" ${selectedMethod(d)==="stair"?"":"hidden"}><button class="full" type="button" data-rest="${STAIR_REST_SECONDS}" data-stair-rest>⏱ 15 Sekunden Treppenpause starten</button></div>`;
+}
 function timerButtonsHtml(prefix){
   return `<div class="timerPresets"><button class="secondary" data-rest="60">⏱ 60s</button><button class="secondary" data-rest="90">⏱ 90s</button><button class="secondary" data-rest="120">⏱ 120s</button><button class="secondary" data-rest="180">⏱ 180s</button></div>`;
 }
 function bindRestButtons(root=document){
-  root.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRestTimer(Number(b.dataset.rest)));
+  root.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRestTimer(Number(b.dataset.rest),b.hasAttribute("data-stair-rest")?"3–7 Treppe · Stufenpause":"Bereit für den nächsten Satz"));
 }
 
 const BODY_GROUPS=["Brust","Rücken","Schultern","Bizeps","Trizeps","Beine","Gesäß & Hüfte","Bauch & Rumpf","Weitere Übungen"];
@@ -1669,6 +1682,7 @@ async function showDevice(id){
         <input id="detailMethodTarget" type="text" value="${methodTarget(d)}" readonly>
       </div>
     </div>
+    ${stairTimerButtonHtml(d)}
     <label>Gewicht & Wiederholungen je Satz</label>
     <div id="detailTrainingSets">${draftSetInputs(d,"sr_"+d.id,"sw_"+d.id)}</div>
     <button class="secondary full" type="button" id="addDetailSet">＋ Weiteren Arbeitssatz hinzufügen</button>
@@ -1901,6 +1915,7 @@ function showWorkoutStep(){
       <div><label style="color:#d1d5db">Sätze</label><input id="workoutMethodCount" type="number" value="${methodSetCount(d)}" readonly></div>
       <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input id="workoutMethodTarget" type="text" value="${methodTarget(d)}" readonly></div>
     </div>
+    ${stairTimerButtonHtml(d)}
     <label style="color:#d1d5db">Gewicht & Wiederholungen je Satz</label>
     <div id="workoutTrainingSets">${draftSetInputs(d,"woRep","woWeight")}</div>
     <button class="secondary full" type="button" id="addWorkoutSet">＋ Weiteren Arbeitssatz hinzufügen</button>
@@ -1987,8 +2002,8 @@ $("calendarBtn").onclick=openCalendar;
 $("closeCalendar").onclick=showHome;
 $("calPrev").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCalendar()};
 $("calNext").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCalendar()};
-$("timerPlus").onclick=()=>{timer.remaining+=30;paintTimer()};
-$("timerRestart").onclick=()=>startRestTimer(timer.seconds);
+$("timerPlus").onclick=()=>{timer.remaining+=30;if(timer.handle)timer.deadline+=30000;paintTimer()};
+$("timerRestart").onclick=()=>startRestTimer(timer.seconds,timer.label);
 $("timerSkip").onclick=stopRestTimer;
 
 $("aiAnalysisBtn").onclick=openAiAnalysis;
