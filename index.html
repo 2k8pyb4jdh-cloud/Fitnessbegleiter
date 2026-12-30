@@ -171,6 +171,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .timerPresets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .timerPresets button{padding:8px 10px}
 .stairTimerPreset{margin:8px 0}.stairTimerPreset[hidden]{display:none!important}.stairTimerPreset button{background:#166534;color:#fff}
+.rpControls{margin:12px 0;padding:12px;border:1px solid #a7f3d0;border-radius:12px;background:#ecfdf5;color:#134e4a}.rpControls[hidden],.rpAction[hidden],#timerPlus[hidden]{display:none!important}.rpControls label{color:#134e4a}.rpControls .rpOptions{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rpControls select{width:auto;min-width:110px}.rpControls input[type=checkbox]{width:auto;margin:0 5px 0 0}.rpControls button{background:#166534;color:#fff}.rpControls .small{color:#134e4a}.setRepGrid .rpStage{border-color:#059669;background:#d1fae5;color:#134e4a}.setRepGrid .rpStage .setHeading{color:#065f46}.rpMismatch{font-size:13px;font-weight:700;color:#9a3412;margin:5px 0}.rpAction{margin-top:8px}.methodStats{font-size:12px;color:inherit;margin:4px 0 8px;line-height:1.55}.setTime{font-size:11px;color:#475569}
 
 
 /* v4.8.1 – Kalender kontrastreicher */
@@ -241,14 +242,14 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .coachNote,.coachSignal{border-radius:8px;padding:8px;margin-top:8px;font-size:13px;overflow-wrap:anywhere;white-space:normal}.coachNote{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc}.coachSignal{border:1px solid #cbd5e1;color:#172033;background:#f8fafc}.coachSignal.green{background:#f0fdf4;color:#14532d}.coachSignal.yellow{background:#fefce8;color:#713f12}.coachSignal.red{background:#fef2f2;color:#991b1b}.coachVolume{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}.coachSignal small,.coachNote small{color:inherit;display:block;margin-top:4px}#dailyBalance[hidden]{display:none}
 .trainingNoteDialog{box-sizing:border-box;width:min(92vw,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.trainingNoteDialog::backdrop{background:rgba(15,23,42,.62)}.trainingNoteForm h2{color:#172033;margin:0 0 10px}.trainingNoteForm .small{color:#475569}.trainingNoteForm fieldset{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:12px 0}.trainingNoteForm legend{color:#172033;font-weight:700}.trainingNoteForm .noteOption{display:flex;align-items:center;gap:12px;padding:10px 4px;color:#172033}.trainingNoteForm .noteOption input{width:20px;height:20px;flex:none;accent-color:#15803d;margin:0}.trainingNoteForm textarea{box-sizing:border-box;width:100%;font-size:16px;color:#172033;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:10px;resize:vertical}.trainingNoteForm>button{margin-top:10px}
 .neutralTrainingNote{background:#f1f3f5;color:#172033;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0;line-height:1.45;text-align:left}.neutralTrainingNote b{display:block;margin-bottom:4px}.neutralTrainingNote small{display:block;color:#475569;margin-top:4px;font-size:12px}
-#addDetailSet[hidden],#addWorkoutSet[hidden]{display:none!important}.methodPicker{margin:12px 0}.methodPicker fieldset{border:0;padding:0;margin:0}.methodPicker legend{font-weight:800;margin-bottom:8px}.methodChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.methodChoices button{margin:0;padding:11px 4px;line-height:1.2;font-size:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033}.methodChoices button[aria-pressed="true"]{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.methodChoices button:disabled{opacity:.55}.methodChoices button[aria-pressed="true"]:disabled{opacity:1}.methodHint{font-size:13px;margin:8px 0;line-height:1.4}.setRepGrid .methodStage{background:#e8f0fe;color:#172033}.setRepGrid.specialSets{grid-template-columns:repeat(2,minmax(0,1fr))}.methodTag{font-size:12px;color:#475569;font-weight:700}
+#addDetailSet[hidden],#addWorkoutSet[hidden]{display:none!important}.methodPicker{margin:12px 0}.methodPicker fieldset{border:0;padding:0;margin:0}.methodPicker legend{font-weight:800;margin-bottom:8px}.methodChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.methodChoices button{margin:0;padding:11px 4px;line-height:1.2;font-size:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033}.methodChoices button[aria-pressed="true"]{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.methodChoices button:disabled{opacity:.55}.methodChoices button[aria-pressed="true"]:disabled{opacity:1}.methodHint{font-size:13px;margin:8px 0;line-height:1.4}.setRepGrid .methodStage{background:#e8f0fe;color:#172033}.setRepGrid.specialSets{grid-template-columns:repeat(2,minmax(0,1fr))}.methodTag{font-size:12px;color:#475569;font-weight:700}
 .singleSetSave{margin-top:8px}.singleSetStatus{font-size:12px;color:#475569;margin-top:5px}.singleSetStatus.saved{color:#166534;font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.5.1 – 3–7 Timer</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.6 – Rest-Pause</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -311,8 +312,8 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <div><label>Muskelgruppe</label><select id="muscle"><option>Unbekannt</option><option>Beine</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Arme</option><option>Bauch/Rumpf</option><option>Ganzkörper</option></select></div>
 <div><label>Aktuelles Gewicht (kg)</label><input id="weight" type="number" inputmode="decimal" step=".5" value="20"></div>
 <div><label>Steigerungsschritt (kg)</label><input id="step" type="number" inputmode="decimal" step=".5" value="2.5"></div>
-<div><label>Zielsätze</label><input id="sets" type="number" inputmode="numeric" value="3"></div>
-<div><label>Ziel-Wiederholungen</label><input id="reps" type="number" inputmode="numeric" value="8"></div>
+<div><label>Grundstruktur (inkl. Aufwärmsatz)</label><input id="sets" type="number" inputmode="numeric" value="4" readonly></div>
+
 </div>
 <div style="margin-top:10px"><label>Geräteeinstellung / Notiz</label><textarea id="notes" placeholder="Sitzposition, Lehne, Griff usw."></textarea></div>
 <button class="full" id="saveBtn">Gerät speichern</button><button class="full secondary" id="cancelBtn" style="display:none">Abbrechen</button>
@@ -322,7 +323,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 
 <div id="restTimer" class="timerBar">
   <div class="timerTop"><div><b>⏱️ Satzpause</b><div class="small" id="timerLabel">Bereit für den nächsten Satz</div></div><div class="timerClock" id="timerClock">01:30</div></div>
-  <div class="timerActions"><button class="secondary" id="timerPlus">+30 Sek.</button><button class="secondary" id="timerRestart">Neu</button><button class="danger" id="timerSkip">Überspringen</button></div>
+  <div class="timerActions"><button class="secondary" id="timerPlus">+30 Sek.</button><button class="secondary" id="timerRestart">Neu</button><button class="danger" id="timerSkip">Überspringen</button><button class="secondary" id="timerCancel">Abbrechen</button></div>
 </div>
 
 </main>
@@ -436,15 +437,16 @@ async function load(){
   ensureLowRowDevice();
   ensureShoulderV92Devices();
   ensureReverseFlyDevice();
-  // Zielbereiche werden dynamisch anhand der Gerätenamen angewendet. Keine historischen Daten überschreiben.
+  // Historische Trainingsdaten bleiben unverändert.
   applyV52HiddenMigration();
   renderStats();
   showHome();
+  restoreTimer();
 }
 function ensureReverseFlyDevice(){
   if(!state || !Array.isArray(state.devices))return;
   if(state.devices.some(d=>isReverseFly(d)))return;
-  state.devices.push({id:uid(),name:"Rear Delt Pec Fly – Reverse",muscle:"Schultern",weight:5,step:2.5,sets:4,reps:12,notes:"Reverse Butterfly: Brust zum Polster, Griffe auf Schulterhöhe, Arme leicht gebeugt seitlich nach hinten führen.",logs:[],photo:"",hasPhoto:false});
+  state.devices.push({id:uid(),name:"Rear Delt Pec Fly – Reverse",muscle:"Schultern",weight:5,step:2.5,sets:4,notes:"Reverse Butterfly: Brust zum Polster, Griffe auf Schulterhöhe, Arme leicht gebeugt seitlich nach hinten führen.",logs:[],photo:"",hasPhoto:false});
   persist();
 }
 function isReverseFly(d){return /^(?:rear delt pec fly\s*[-–—]\s*reverse|reverse butterfly|rear delt fly|reverse fly)$/i.test(String(d.name||"").trim())}
@@ -452,20 +454,20 @@ function ensureLowRowDevice(){
   // Existing workout history and device settings are never overwritten.
   if(!state || !Array.isArray(state.devices))return;
   if(state.devices.some(d=>/^(?:low[ -]?row|low[ -]?row[ -]?maschine|low[ -]?row[ -]?rudern|tiefes rudern)(?:\s*\(.*\))?$/i.test(String(d.name||"").trim())))return;
-  state.devices.push({id:uid(),name:"Low Row",muscle:"Rücken",weight:20,step:2.5,sets:4,reps:8,notes:"Hebelgeführtes Rudern mit Brustpolster. Arbeitsgewicht individuell einstellen; Aufwärmsatz mit 50 %.",logs:[],photo:"",hasPhoto:false});
+  state.devices.push({id:uid(),name:"Low Row",muscle:"Rücken",weight:20,step:2.5,sets:4,notes:"Hebelgeführtes Rudern mit Brustpolster. Arbeitsgewicht individuell einstellen; Aufwärmsatz mit 50 %.",logs:[],photo:"",hasPhoto:false});
   persist();
 }
 function ensureShoulderV92Devices(){
   if(!state || !Array.isArray(state.devices))return;
   const defs=[
-    {name:"Kurzhantel-Shrugs",weight:12.5,step:2.5,reps:12,sets:4,notes:"Schulterheben mit zwei Kurzhanteln. Arme gestreckt halten und Schultern kontrolliert anheben und absenken."},
-    {name:"Seitheben Local Fit",weight:5,step:2.5,reps:8,sets:4,notes:"Wandmontiertes Local-Fit-Hebelgerät zum seitlichen Schulterheben. Gewicht und Wiederholungen individuell erfassen."}
+    {name:"Kurzhantel-Shrugs",weight:12.5,step:2.5,sets:4,notes:"Schulterheben mit zwei Kurzhanteln. Arme gestreckt halten und Schultern kontrolliert anheben und absenken."},
+    {name:"Seitheben Local Fit",weight:5,step:2.5,sets:4,notes:"Wandmontiertes Local-Fit-Hebelgerät zum seitlichen Schulterheben. Gewicht und Wiederholungen individuell erfassen."}
   ];
   let changed=false;
   for(const x of defs){
     const match=x.name.startsWith("Kurzhantel")?/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln)$/i:/^(?:seitheben local fit|local[ -]?fit[ -]?seitheben|seitheben am local[ -]?fit[ -]?gerät)$/i;
     if(state.devices.some(d=>match.test(String(d.name||"").trim())))continue;
-    state.devices.push({id:uid(),name:x.name,muscle:"Schultern",weight:x.weight,step:x.step,sets:x.sets,reps:x.reps,notes:x.notes,logs:[],photo:"",hasPhoto:false});changed=true;
+    state.devices.push({id:uid(),name:x.name,muscle:"Schultern",weight:x.weight,step:x.step,sets:x.sets,notes:x.notes,logs:[],photo:"",hasPhoto:false});changed=true;
   }
   for(const d of state.devices){
     if(/^(?:kurzhantel[ -]?shrugs|schulterheben mit kurzhanteln)$/i.test(String(d.name||"").trim()) && d.notes==="Schulterheben mit zwei Kurzhanteln; 12,5 kg je Hand. 3 Arbeitssätze à 12 Wiederholungen. Aufwärmsatz 50 % je Hantel."){d.notes=defs[0].notes;changed=true}
@@ -507,15 +509,7 @@ function lastTrainingNote(d){
  const x=(d.logs||[]).find(l=>l.trainingNote&&l.trainingNote.trim());
  return x?`<div class="prBox" style="margin-top:9px">📝 Letzte Trainingsnotiz: ${esc(x.trainingNote)}</div>`:"";
 }
-const TARGET_EIGHT_MIGRATION="fitnessbegleiter_target8_v1";
-function migrateTargetEight(){
- if(localStorage.getItem(TARGET_EIGHT_MIGRATION)==="done")return;
- if(!state||!Array.isArray(state.devices))return;
- const old=state.devices.map(d=>d.reps);
- state.devices.forEach(d=>{d.reps=8});
- try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(TARGET_EIGHT_MIGRATION,"done")}
- catch(e){state.devices.forEach((d,i)=>{d.reps=old[i]})}
-}
+// Alte Wiederholungsvorgaben bleiben im Backup erhalten, werden aber nicht mehr angewendet.
 function persist(){
   try{
     localStorage.setItem(KEY,JSON.stringify(state));
@@ -527,8 +521,6 @@ function persist(){
   }
 }
 function renderStats(){
-  migrateTargetEight();
-  applyFourSetDefault();
   const logs=state.devices.reduce((a,d)=>a+(d.logs?.length||0),0);
   const ups=state.devices.reduce((a,d)=>a+(d.logs||[]).filter(x=>x.up).length,0);
   $("stDevices").textContent=state.devices.length;
@@ -539,30 +531,78 @@ function renderStats(){
 
 const TRAINING_SETS=4;
 function trainingSetCount(){return TRAINING_SETS}
-const STAIR_REST_SECONDS=15;
+const STAIR_REST_SECONDS=15, RP_DEFAULT_SECONDS=20, MAX_SETS=20;
 const TRAINING_METHODS={
- classic:{label:"Klassisch 3×8",count:4,hint:"1 Aufwärmsatz und 3 Arbeitssätze mit deinem gewohnten Wiederholungsziel."},
+ classic:{label:"Klassisches Krafttraining",count:4,hint:"1 Aufwärmsatz und 3 reguläre Arbeitssätze. Wiederholungen frei erfassen; zusätzliche Arbeitssätze bei Bedarf."},
  drop:{label:"Dropset",count:5,hint:"1 Aufwärmsatz, 3 Arbeitssätze, danach mindestens eine Dropset-Stufe. Gewicht der Absenkungen selbst eintragen; weitere Stufen bei Bedarf hinzufügen."},
- stair:{label:"3–7 Treppe",count:6,hint:"1 Aufwärmsatz, danach 5 Stufen mit Ziel 3 / 4 / 5 / 6 / 7 Wiederholungen am gleichen Arbeitsgewicht. 15 Sekunden Pause zwischen den Stufen; der Timer startet beim ersten Speichern der Stufen 1–4 automatisch. Tatsächliche Wiederholungen eintragen."}
+ stair:{label:"3–7 Treppe",count:6,hint:"1 Aufwärmsatz, danach 5 Stufen mit Ziel 3 / 4 / 5 / 6 / 7 Wiederholungen am gleichen Arbeitsgewicht. 15 Sekunden Pause zwischen den Stufen; der Timer startet beim ersten Speichern der Stufen 1–4 automatisch. Tatsächliche Wiederholungen eintragen."},
+ restPause:{label:"Rest-Pause",count:6,hint:"1 Aufwärmsatz, 3 reguläre Arbeitssätze, anschließend 2 Rest-Pause-Stufen (optional weitere). Gewicht des 3. Arbeitssatzes übernehmen; zusätzliche Wiederholungen frei erfassen. Nur tatsächlich absolvierte Stufen speichern."}
 };
-function validMethod(m){return Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?m:"classic"}
-function methodLabel(m){return m&&Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m)?TRAINING_METHODS[m].label:"Nicht erfasst (Alteintrag)"}
+function knownMethod(m){
+ if(Object.prototype.hasOwnProperty.call(TRAINING_METHODS,m))return m;
+ if(typeof m==="string"&&/^(klassisch(?:es krafttraining)?(?:\s*3\s*[x×]\s*8)?|classic(?:\s*3\s*[x×]\s*8)?)$/i.test(m.trim()))return "classic";
+ if(typeof m==="string"&&/^rest[ -]?pause$/i.test(m.trim()))return "restPause";
+ return null;
+}
+function validMethod(m){return knownMethod(m)||"classic"}
+function methodLabel(m){const k=knownMethod(m);return k?TRAINING_METHODS[k].label:"Nicht erfasst (Alteintrag)"}
 function selectedMethod(d){return validMethod(getSetDraft(d)?.method)}
-function isSpecial(log){return log?.method==="drop"||log?.method==="stair"}
-function methodSetCount(d){return TRAINING_METHODS[selectedMethod(d)].count}
-function methodTarget(d){return selectedMethod(d)==="stair"?"3 / 4 / 5 / 6 / 7":selectedMethod(d)==="drop"?targetLabel(d)+" + Drop":targetLabel(d)}
+function isSpecial(log){return ["drop","stair","restPause"].includes(knownMethod(log?.method))}
+function isRestPause(log){return knownMethod(log?.method)==="restPause"}
+function rpSeconds(value){const x=Number(value);return Number.isInteger(x)&&x>=10&&x<=30?x:RP_DEFAULT_SECONDS}
+function rpDraftSettings(d){const draft=getSetDraft(d);return {restPauseSeconds:rpSeconds(draft?.restPauseSeconds),restPauseVibration:draft?.restPauseVibration!==false}}
+function methodSetCount(d){
+ const m=selectedMethod(d),draft=getSetDraft(d);
+ if(m==="restPause"){
+  const explicit=Number(draft?.plannedCount);
+  return Math.min(MAX_SETS,Math.max(4,draft?.rows?.length||0,Number.isInteger(explicit)&&explicit>=4?explicit:6));
+ }
+ return TRAINING_METHODS[m].count;
+}
+function methodTarget(d){return selectedMethod(d)==="stair"?"3 / 4 / 5 / 6 / 7":"Frei eintragbar"}
 function trainingSetLabel(i,method="classic",warmup=true){
  if(warmup&&i===0)return "Aufwärmsatz";
  if(!warmup)return "Satz "+(i+1);
  if(method==="drop"&&i>=4)return "Drop-Stufe "+(i-3);
+ if(method==="restPause"&&i>=4)return "Rest-Pause "+(i-3);
  if(method==="stair"&&i<=5)return "Stufe "+i+" · Ziel "+(i+2);
  return "Arbeitssatz "+i;
 }
+function logSetIndex(log,i){return Array.isArray(log?.setIndices)&&Number.isInteger(log.setIndices[i])?log.setIndices[i]:i}
+function logHasRoles(log){return log?.warmupFirst===true||Array.isArray(log?.setIndices)}
+function logSetLabel(log,i){return trainingSetLabel(logSetIndex(log,i),validMethod(log?.method),logHasRoles(log))}
 function methodPickerHtml(d){
  return `<div class="methodPicker"><fieldset><legend>Trainingsmethode</legend><div class="methodChoices">${Object.entries(TRAINING_METHODS).map(([m,v])=>`<button type="button" data-training-method="${m}" aria-pressed="false">${v.label}</button>`).join("")}</div></fieldset><div class="methodHint" aria-live="polite"></div></div>`;
 }
-function bindMethodPicker(d,root,containerId,repPrefix,weightPrefix,countId,targetId,addId){
+function rpControlsHtml(d){
+ const settings=rpDraftSettings(d);
+ return `<div class="rpControls" ${selectedMethod(d)==="restPause"?"":"hidden"}><div class="rpOptions"><label>Rest-Pause-Dauer<br><select data-rp-seconds aria-label="Rest-Pause-Dauer">${Array.from({length:21},(_,i)=>i+10).map(n=>`<option value="${n}" ${n===settings.restPauseSeconds?"selected":""}>${n} Sekunden</option>`).join("")}</select></label><label><input type="checkbox" data-rp-vibration ${settings.restPauseVibration?"checked":""}> Vibration</label></div><button type="button" class="full" data-rp-start>⏱ Rest-Pause starten</button><div class="small">Automatisch nach Arbeitssatz 3 und vor jeder weiteren vorgesehenen Rest-Pause-Stufe.</div><div class="rpMismatch" data-rp-mismatch aria-live="polite"></div></div>`;
+}
+function rpActionsHtml(){return '<button type="button" class="secondary full rpAction" data-rp-remove hidden>− Letzte Rest-Pause-Stufe entfernen</button><button type="button" class="secondary full rpAction" data-rp-finish hidden>Rest-Pause-Block vorzeitig beenden & speichern</button>'}
+function defaultSetWeight(d,i,method,rows=[]){
+ if(i===0)return Math.round(Number(d.weight||0)*.5*2)/2;
+ if(i>=4&&method==="drop")return "";
+ if(i>=4&&method==="restPause")return rows[3]?.weight??Number(d.weight||0);
+ return Number(d.weight||0);
+}
+function inputNumber(id){const v=$(id)?.value;return v===""||v==null?NaN:Number(v)}
+function syncRestPauseWeights(d,containerId,repPrefix,weightPrefix){
+ if(selectedMethod(d)!=="restPause")return;
+ const base=inputNumber(weightPrefix+"_3");if(!Number.isFinite(base)||base<0)return;
+ const rows=getSetDraft(d)?.rows||[],count=currentTrainingSetCount(containerId);
+ for(let i=4;i<count;i++){
+  const w=$(weightPrefix+"_"+i);
+  if(w&&!rows[i]?.savedAt&&w.dataset.rpManual!=="1"){w.value=String(base);w.dataset.rpSync="1";w.dispatchEvent?.(new Event("input"));delete w.dataset.rpSync;}
+ }
+}
+function rpMismatchInForm(d,containerId,repPrefix,weightPrefix){
+ if(selectedMethod(d)!=="restPause")return false;
+ const base=inputNumber(weightPrefix+"_3");
+ return Number.isFinite(base)&&Array.from({length:currentTrainingSetCount(containerId)},(_,i)=>i).some(i=>i>=4&&Number.isFinite(inputNumber(repPrefix+"_"+i))&&inputNumber(weightPrefix+"_"+i)!==base);
+}
+function bindMethodPicker(d,root,containerId,repPrefix,weightPrefix,countId,targetId,addId,onEarlyFinish){
  const buttons=Array.from(root.querySelectorAll("[data-training-method]"));
+ const duration=root.querySelector("[data-rp-seconds]"),vibration=root.querySelector("[data-rp-vibration]"),rpStart=root.querySelector("[data-rp-start]"),rpRemove=root.querySelector("[data-rp-remove]"),rpFinish=root.querySelector("[data-rp-finish]");
  const paint=()=>{
   const m=selectedMethod(d),locked=(getSetDraft(d)?.rows||[]).some(row=>row?.savedAt);
   buttons.forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.trainingMethod===m));b.disabled=locked&&b.dataset.trainingMethod!==m});
@@ -570,33 +610,60 @@ function bindMethodPicker(d,root,containerId,repPrefix,weightPrefix,countId,targ
   $(countId).value=currentTrainingSetCount(containerId);
   $(targetId).value=methodTarget(d);
   $(addId).hidden=m==="stair";
+  $(addId).textContent=m==="drop"?"＋ Weitere Drop-Stufe hinzufügen":m==="restPause"?"＋ Weitere Rest-Pause-Stufe hinzufügen":"＋ Weiteren Arbeitssatz hinzufügen";
   root.querySelectorAll(".stairTimerPreset").forEach(el=>{el.hidden=m!=="stair"});
-  $(addId).textContent=m==="drop"?"＋ Weitere Drop-Stufe hinzufügen":"＋ Weiteren Arbeitssatz hinzufügen";
+  root.querySelectorAll(".rpControls,.rpAction").forEach(el=>{el.hidden=m!=="restPause"});
+  if(m==="restPause"){
+   const settings=rpDraftSettings(d),last=currentTrainingSetCount(containerId)-1;
+   duration.value=String(settings.restPauseSeconds);vibration.checked=settings.restPauseVibration;
+   rpRemove.disabled=last<4||!!getSetDraft(d)?.rows?.[last]?.savedAt||Number.isFinite(inputNumber(repPrefix+"_"+last));
+   root.querySelector("[data-rp-mismatch]").textContent=rpMismatchInForm(d,containerId,repPrefix,weightPrefix)?"Abweichendes Gewicht: Die Stufe wird separat als nicht gewichtsgleiche Rest-Pause dokumentiert.":"";
+  }
  };
+ const bind=()=>bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);
  buttons.forEach(b=>b.onclick=()=>{
   const m=b.dataset.trainingMethod;
   if(m===selectedMethod(d)||(getSetDraft(d)?.rows||[]).some(row=>row?.savedAt))return;
-  const count=currentTrainingSetCount(containerId);
-  const changedWeight=readSetWeights(weightPrefix,count,d.weight).some((w,i)=>Number.isFinite(w)&&w!==(i===0?Math.round(Number(d.weight)*.5*2)/2:selectedMethod(d)==="drop"&&i>=4?NaN:Number(d.weight)));
-  if((readSetReps(repPrefix,count,d.reps).some(Number.isFinite)||changedWeight||count>methodSetCount(d))&&!confirm("Methode wechseln? Noch nicht gespeicherte Eingaben werden verworfen."))return;
-  if(!storeSetDraft(d,{method:m,rows:[]}))return;
+  const count=currentTrainingSetCount(containerId),old=selectedMethod(d);
+  const changedWeight=readSetWeights(weightPrefix,count).some((w,i)=>Number.isFinite(w)&&w!==defaultSetWeight(d,i,old));
+  if((readSetReps(repPrefix,count).some(Number.isFinite)||changedWeight||count>methodSetCount(d))&&!confirm("Methode wechseln? Noch nicht gespeicherte Eingaben werden verworfen."))return;
+  const newDraft={method:m,rows:[]};
+  if(m==="restPause")Object.assign(newDraft,{plannedCount:6,restPauseSeconds:RP_DEFAULT_SECONDS,restPauseVibration:true});
+  if(!storeSetDraft(d,newDraft))return;
+  if(timer.owner===d.id&&timer.kind==="restPause")stopRestTimer();
   $(containerId).innerHTML=draftSetInputs(d,repPrefix,weightPrefix);
-  bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);
-  paint();
+  bind();paint();
  });
- bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);
- $(addId).onclick=()=>{if(selectedMethod(d)==="stair")return;appendTrainingSet(containerId,repPrefix,weightPrefix,d.weight,countId,selectedMethod(d));bindSetDraft(d,containerId,repPrefix,weightPrefix,paint);paint()};
+ const changeSettings=()=>{
+  const next={...getSetDraft(d),method:"restPause",rows:getSetDraft(d)?.rows||[],plannedCount:currentTrainingSetCount(containerId),restPauseSeconds:rpSeconds(duration.value),restPauseVibration:vibration.checked};
+  storeSetDraft(d,next);paint();
+ };
+ duration.onchange=changeSettings;vibration.onchange=changeSettings;
+ rpStart.onclick=()=>startRestPauseTimer(d);
+ rpFinish.onclick=()=>onEarlyFinish?.();
+ rpRemove.onclick=()=>{
+  if(selectedMethod(d)!=="restPause")return;
+  const grid=$(containerId).querySelector(".setRepGrid"),last=grid.children.length-1,rows=getSetDraft(d)?.rows||[];
+  if(last<4||rows[last]?.savedAt||Number.isFinite(inputNumber(repPrefix+"_"+last)))return;
+  if(!storeSetDraft(d,{...getSetDraft(d),method:"restPause",rows:rows.slice(0,last),plannedCount:last,...rpDraftSettings(d)}))return;
+  grid.lastElementChild.remove();
+  if(timer.kind==="restPause"&&timer.owner===d.id&&timer.nextIndex>=last)stopRestTimer();
+  paint();
+ };
+ bind();
+ $(addId).onclick=()=>{
+  const m=selectedMethod(d),count=currentTrainingSetCount(containerId);if(m==="stair")return;
+  if(count>=MAX_SETS){alert("Maximal 20 Durchgänge pro Übung.");return}
+  if(m==="restPause"&&!storeSetDraft(d,{...getSetDraft(d),method:m,rows:getSetDraft(d)?.rows||[],plannedCount:count+1,...rpDraftSettings(d)}))return;
+  const w=m==="restPause"?inputNumber(weightPrefix+"_3"):d.weight;
+  appendTrainingSet(containerId,repPrefix,weightPrefix,Number.isFinite(Number(w))?w:d.weight,countId,m);bind();paint();
+ };
  paint();
 }
-function applyFourSetDefault(){
-  let changed=false;
-  state.devices.forEach(d=>{if(Number(d.sets)!==TRAINING_SETS){d.sets=TRAINING_SETS;changed=true}});
-  if(changed)persist();
-}
 function repsArray(log,d){
-  if(Array.isArray(log?.setReps)&&log.setReps.length)return log.setReps.map(x=>Number(x)||0);
+  if(Array.isArray(log?.setReps)&&log.setReps.length)return log.setReps.map(x=>x!=null&&x!==""&&Number.isFinite(Number(x))?Number(x):null);
   const sets=Math.max(1,Number(log?.sets)||Number(d?.sets)||1);
-  const reps=Number(log?.reps)||Number(d?.reps)||0;
+  const reps=log?.reps!=null&&log.reps!==""&&Number.isFinite(Number(log.reps))?Number(log.reps):null;
   return Array.from({length:sets},()=>reps);
 }
 function setWeightsArray(log,d){
@@ -605,10 +672,10 @@ function setWeightsArray(log,d){
     return reps.map((_,i)=>Number(log.setWeights[i]??log.weight??d?.weight)||0);
   return reps.map(()=>Number(log?.weight??d?.weight)||0);
 }
-function repsText(log,d){ return repsArray(log,d).join(" / "); }
+function repsText(log,d){return repsArray(log,d).map(r=>r??"–").join(" / ")}
 function setDetailText(log,d){
   const reps=repsArray(log,d), weights=setWeightsArray(log,d);
-  return reps.map((r,i)=>`${fmt(weights[i])} kg × ${r}`).join(" · ");
+  return reps.map((r,i)=>`${isRestPause(log)?logSetLabel(log,i)+": ":""}${fmt(weights[i])} kg × ${r??"–"}`).join(" · ");
 }
 function topSetWeight(log,d){
   return Math.max(...setWeightsArray(log,d),0);
@@ -620,7 +687,7 @@ function topSetReps(log,d){
   weights.forEach((w,i)=>{if(w===top)best=Math.max(best,Number(reps[i])||0)});
   return best;
 }
-function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWeight,method="classic",warmup=true){
+function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWeight,method="classic",warmup=true,indices=null){
   const count=Math.max(1,Number(sets)||1);
   const reps=Array.isArray(values)&&values.length?values:Array.from({length:count},()=>"");
   // Aufwärmsatz: 50 % des empfohlenen Arbeitsgewichts, auf 0,5 kg gerundet.
@@ -629,8 +696,8 @@ function setInputsHtml(prefix,sets,target,values,weightPrefix,weights,defaultWei
   const warmupWeight=Math.round(workWeight*0.5*2)/2;
   const ws=Array.isArray(weights)&&weights.length?weights:Array.from({length:count},(_,i)=>i===0?warmupWeight:workWeight);
   return `<div class="setRepGrid ${method==="classic"?"":"specialSets"}">${Array.from({length:count},(_,i)=>`
-    <div class="${warmup&&i===0?'warmupSet':'workSet'+(method==="stair"||method==="drop"&&i>=4?" methodStage":"")}">
-      <div class="setHeading">${trainingSetLabel(i,method,warmup)}</div>
+    <div class="${warmup&&(indices?.[i]??i)===0?'warmupSet':'workSet'+(method==="stair"||method==="drop"&&(indices?.[i]??i)>=4?" methodStage":method==="restPause"&&(indices?.[i]??i)>=4?" rpStage":"")}">
+      <div class="setHeading">${trainingSetLabel(indices?.[i]??i,method,warmup)}</div>
       <div><label>Gewicht (kg)</label>
       <input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${ws[i]===""?"":Number(ws[i]??defaultWeight)||0}"></div>
       <div><label>Wiederholungen</label>
@@ -645,7 +712,7 @@ function appendTrainingSet(containerId,repPrefix,weightPrefix,defaultWeight,coun
   const i=grid.children.length;
   if(i>=20){alert("Maximal 20 Sätze pro Training.");return}
   const card=document.createElement("div");
-  card.className="workSet"+(method==="drop"?" methodStage":"");
+  card.className="workSet"+(method==="drop"?" methodStage":method==="restPause"?" rpStage":"");
   card.innerHTML=`<div class="setHeading">${trainingSetLabel(i,method)}</div>
     <div><label>Gewicht (kg)</label><input id="${weightPrefix}_${i}" type="number" inputmode="decimal" step=".5" min="0" value="${method==="drop"?"":Number(defaultWeight)||0}"></div>
     <div><label>Wiederholungen</label><input id="${repPrefix}_${i}" type="number" inputmode="numeric" min="0" value=""></div>`;
@@ -668,11 +735,11 @@ function storeSetDraft(d,draft){
 }
 function setDraftProgress(d){
  const rows=getSetDraft(d)?.rows||[],n=rows.filter(x=>x?.savedAt).length;
- return n?" · "+n+" von "+Math.max(methodSetCount(d),rows.length)+" Sätzen gespeichert":"";
+ return n?" · "+n+" von "+Math.max(methodSetCount(d),rows.length)+" Durchgängen gespeichert":"";
 }
 function draftSetInputs(d,repPrefix,weightPrefix){
  const method=selectedMethod(d),rows=getSetDraft(d)?.rows||[],count=Math.max(methodSetCount(d),rows.length);
- const weights=Array.from({length:count},(_,i)=>rows[i]?.weight??(i===0?Math.round(Number(d.weight)*.5*2)/2:method==="drop"&&i>=4?"":Number(d.weight)));
+ const weights=Array.from({length:count},(_,i)=>rows[i]?.weight??defaultSetWeight(d,i,method,rows));
  const reps=Array.from({length:count},(_,i)=>rows[i]?.reps??"");
  return setInputsHtml(repPrefix,count,d.reps,reps,weightPrefix,weights,d.weight,method);
 }
@@ -697,24 +764,36 @@ function bindSetDraft(d,containerId,repPrefix,weightPrefix,onSave){
    if(rep.value===""||weight.value===""||!Number.isInteger(reps)||reps<0||!Number.isFinite(w)||w<0){alert("Bitte gültiges Gewicht und Wiederholungen eingeben.");return}
    const rows=[...(getSetDraft(d)?.rows||[])];
    const previous=rows[i];
-   rows[i]={weight:w,reps,savedAt:previous?.savedAt||new Date().toISOString()};
+   rows[i]={...previous,weight:w,reps,savedAt:previous?.savedAt||new Date().toISOString()};
    const method=selectedMethod(d);
-   if(storeSetDraft(d,{...getSetDraft(d),method,rows})){
+   const extra=method==="restPause"?{plannedCount:grid.children.length,...rpDraftSettings(d)}:{};
+   const shouldPause=method==="restPause"&&i>=3&&i<grid.children.length-1&&!previous?.savedAt&&!rows[i+1]?.savedAt;
+   if(shouldPause)rows[i].restPauseAfterSeconds=extra.restPauseSeconds;
+   if(storeSetDraft(d,{...getSetDraft(d),method,rows,...extra})){
+    if(method==="restPause"&&i===3)syncRestPauseWeights(d,containerId,repPrefix,weightPrefix);
     paint();onSave?.();
     // Nur erstmals gespeicherte Stufen 1–4; keine Aufwärm-, Abschluss- oder Korrekturpause.
     if(method==="stair"&&i>=1&&i<=4&&!previous?.savedAt&&!rows[i+1]?.savedAt){
      startRestTimer(STAIR_REST_SECONDS,`3–7 Treppe · nächste Stufe: ${i+3} Wdh.`);
     }
+    if(shouldPause)startRestPauseTimer(d,i+1);
+    if(method==="restPause"&&i===grid.children.length-1&&timer.kind==="restPause"&&timer.owner===d.id)stopRestTimer();
    }
   };
-  rep.addEventListener("input",paint);weight.addEventListener("input",paint);paint();
+  rep.addEventListener("input",()=>{paint();onSave?.()});
+  weight.addEventListener("input",()=>{
+   if(selectedMethod(d)==="restPause"&&i>=4&&weight.dataset.rpSync!=="1")weight.dataset.rpManual="1";
+   if(selectedMethod(d)==="restPause"&&i===3)syncRestPauseWeights(d,containerId,repPrefix,weightPrefix);
+   paint();onSave?.();
+  });
+  paint();
  });
 }
-function collectSetTimestamps(d,reps,weights){
+function collectSetTimestamps(d,reps,weights,indices=null){
  const rows=getSetDraft(d)?.rows||[];
  const now=new Date().toISOString();
  return reps.map((r,i)=>{
-  const row=rows[i];
+  const row=rows[indices?.[i]??i];
   return row?.savedAt&&row.reps===r&&row.weight===weights[i]?{savedAt:row.savedAt,source:"set"}:{savedAt:now,source:"final"};
  });
 }
@@ -732,7 +811,7 @@ function chronologicalSetEntries(entries,day){
   (log.setTimestamps||[]).forEach((t,i)=>{
    if(t?.source!=="set"||!t.savedAt||i>=reps.length)return;
    const ms=new Date(t.savedAt).getTime();if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:reps[i],weight:weights[i],ms,warmup:log.warmupFirst===true&&i===0,hasWarmup:log.warmupFirst===true,pending:false,method:log.method});
+   result.push({name:d.name,i:logSetIndex(log,i),reps:reps[i],weight:weights[i],ms,warmup:logHasRoles(log)&&logSetIndex(log,i)===0,hasWarmup:logHasRoles(log),pending:false,method:log.method,restPauseSeconds:log.restPauseSeconds});
   });
  });
  Object.entries(state.setDrafts?.[day]||{}).forEach(([id,draft])=>{
@@ -742,7 +821,7 @@ function chronologicalSetEntries(entries,day){
    if(!row?.savedAt)return;
    const ms=new Date(row.savedAt).getTime();
    if(!Number.isFinite(ms))return;
-   result.push({name:d.name,i,reps:row.reps,weight:row.weight,ms,warmup:i===0,hasWarmup:true,pending:true,method:draft.method});
+   result.push({name:d.name,i,reps:row.reps,weight:row.weight,ms,warmup:i===0,hasWarmup:true,pending:true,method:draft.method,restPauseSeconds:draft.restPauseSeconds});
   });
  });
  return result.sort((a,b)=>a.ms-b.ms);
@@ -779,10 +858,14 @@ function buildAnalysisPrompt(){
     `Analysiere AUSSCHLIESSLICH meinen letzten Trainingstag: ${date}.`,
     "Bewerte ausschließlich die nachfolgend an diesem Tag tatsächlich trainierten Geräte und Leistungen.",
     "Bewerte Gewicht UND Wiederholungen jedes einzelnen Satzes getrennt. Bei neu gespeicherten Einträgen ist Satz 1 ausdrücklich ein Aufwärmsatz; die übrigen Sätze oder Stufen richten sich nach der gewählten Trainingsmethode. Den Aufwärmsatz bei Progressionsentscheidungen nicht berücksichtigen. Bei älteren Einträgen keine Aufwärmsatz-Zuordnung erfinden.",
-    "Trainingsmethoden getrennt bewerten: Klassisch 3×8 nach doppelter Progression; Dropset mit 3 regulären Arbeitssätzen und zusätzlichen Absenkungen separat; 3–7 Treppe als zusammenhängenden Block mit Ziel 3/4/5/6/7 bei gleichem Gewicht bewerten. Keine Stufen als gleichwertige klassische Arbeitssätze oder verfehlte Achterziele behandeln. Keine automatische Gewichtssteigerung aus Intensitätstechniken ableiten. Bei Alteinträgen ohne Methode keine Methode erfinden.",
+    "Bewerte sämtliche Trainingsleistungen individuell und unabhängig von einer pauschalen Wiederholungsvorgabe. Es existiert kein verbindliches allgemeines Ziel von acht Wiederholungen pro Arbeitssatz. Beurteile weder weniger noch mehr Wiederholungen allein als negativ oder positiv.",
+    "Analysiere jeden Satz anhand tatsächlicher Gewichte, Wiederholungen, Wiederholungsstabilität, Leistungsabfall, möglicher Vorermüdung, Bewegungsausführung und dokumentierter Wiederholungsreserven (RIR). Berücksichtige unterschiedliche für Muskelaufbau geeignete Wiederholungsbereiche ohne starre neue Vorgaben. Fehlende Angaben nicht erfinden.",
+    "Unterscheide Klassisches Krafttraining, Dropset, 3–7 Treppe und Rest-Pause. Bei Alteinträgen ohne Methode keine Methode erfinden. Dropset-Stufen separat bewerten. 3–7 Treppe als zusammenhängenden Block mit methodenspezifischer Folge 3/4/5/6/7 bei gleicher Last bewerten.",
+    "Rest-Pause: drei reguläre Arbeitssätze und anschließende kurze Belastungsabschnitte bei grundsätzlich gleicher Last wie Arbeitssatz 3. Analysiere reguläre Arbeitssätze für sich; zusätzliche Stufen hinsichtlich Wiederholungen, Ermüdung und Belastungssteuerung separat. Nicht als gleichwertige klassische Arbeitssätze, verfehlte Wiederholungsziele oder Ausgleich regulärer Wiederholungen behandeln. Nicht absolvierte Stufen nicht negativ bewerten. Abweichende Gewichte kennzeichnen, nicht als vollständig gewichtsgleichen Block werten. Keine automatische Gewichtssteigerung aus Zusatzstufen ableiten.",
+    "Die eingestellte Rest-Pause-Timerdauer entspricht der vorgesehenen Pause, nicht zwingend der tatsächlichen Erholungsdauer. Speicherzeitpunkte sind keine exakten Satzpausen.",
     "Gib pro trainiertem Gerät eine kurze, konkrete Bewertung und eine Empfehlung für das nächste Training.",
-    "SONDERREGEL KLIMMZÜGE: Die erfassten Kilogramm sind Geräteunterstützung. WENIGER kg bedeutet höhere Belastung. Bei Erreichen des oberen Zielbereichs in allen schweren Arbeitssätzen ausschließlich für Klimmzüge eine Verringerung der Unterstützung um den kleinsten Schritt empfehlen, niemals eine Erhöhung. Für alle anderen Geräte gelten die normalen Steigerungsregeln.",
-    "Nutze doppelte Progression: Gewicht erst erhöhen, wenn alle dokumentierten schweren Arbeitssätze das obere Ende des jeweiligen Zielbereichs mit sauberer Technik erreichen. Aufwärmsätze mit geringerem Gewicht nicht mitrechnen. Nach Steigerung darf die Wiederholungszahl zum unteren Ende zurückkehren.",
+    "SONDERREGEL KLIMMZÜGE: Die erfassten Kilogramm sind Geräteunterstützung. WENIGER kg bedeutet höhere Belastung. Bei einem fachlich begründeten Fortschritt die Unterstützung um einen passenden Schritt verringern; falls mehr Hilfe nötig ist, ist eine größere Unterstützung eine Belastungsreduktion. Ziel ist ein sauberer freier Klimmzug.",
+    "Beurteile, ob eine Steigerung, Beibehaltung oder Reduktion individuell fachlich begründet ist. Progression anhand tatsächlicher regulärer Arbeitssätze, Technik, RIR, Wiederholungsstabilität und Belastbarkeit prüfen; Aufwärm- und Zusatzstufen nicht einrechnen. Bei fehlenden Informationen keine unbegründete automatische Empfehlung. Persönliche Entscheidungen Erhöhen/Halten/Verringern und Trainingsnotizen berücksichtigen und bei Bedarf fachlich hinterfragen.",
     "Kein pauschales Erhöhen von Satzanzahl, Gewicht und Intensität gleichzeitig. Keine unnötigen zusätzlichen Arbeitssätze empfehlen. Technik und 1–2 Wiederholungen in Reserve beachten.",
     "Schließe mit einer kompakten Bewertung dieses Trainingstages und 3 konkreten Prioritäten.",
     "Erfinde keine früheren Leistungen, Plateaus oder Trends, da keine früheren Trainingstage mitgeliefert werden.",
@@ -801,19 +884,23 @@ function buildAnalysisPrompt(){
     lines.push(`### ${i+1}. ${d.name} (${d.muscle})`);
     lines.push(`Reihenfolge: ${i+1} von ${entries.length}; gespeichert um: ${timeLabel} Uhr`);
     lines.push(`Trainingsmethode: ${methodLabel(log.method)}`);
-    lines.push(`Sätze: ${setDetailText(log,d)}`);
+    allLoggedSets(d,log).forEach((x,i)=>{
+     lines.push(`${x.label}: ${fmt(x.weight)} kg × ${x.reps??"nicht dokumentiert"}`);
+     const t=log.setTimestamps?.[i];if(t?.savedAt)lines.push(`  ${t.source==="set"?"Einzeln gespeichert":"Beim Abschluss erfasst"}: ${new Date(t.savedAt).toLocaleTimeString("de-DE")} Uhr`);
+    });
+    if(isRestPause(log))lines.push(...restPauseDetails(d,log));
+    else {const m=methodMetrics(d,log);lines.push(`Reguläre Arbeitswiederholungen: ${m.regularReps}; Dropset-Zusatzwiederholungen: ${m.dropReps}; 3–7-Wiederholungen: ${m.stairReps}`)}
+
     if(log.trainingNote)lines.push(`Persönliche Trainingsnotiz: ${log.trainingNote}`);
-    (log.setTimestamps||[]).forEach((t,i)=>{if(t?.source==="set")lines.push(`Satz ${i+1} einzeln gespeichert: ${new Date(t.savedAt).toLocaleTimeString("de-DE")} Uhr`)});
-    if(log.warmupFirst===true)lines.push(repsArray(log,d).map((_,i)=>"Satz "+(i+1)+": "+trainingSetLabel(i,validMethod(log.method))).join("; "));
     lines.push(isAssistedPullup(d)?`Klimmzug-Unterstützung (kg; weniger ist schwerer): ${setDetailText(log,d)}`:`Höchstes Satzgewicht: ${fmt(topSetWeight(log,d))} kg`);
-    lines.push(`Zielbereich: ${log.method==="stair"?"3/4/5/6/7 Wiederholungen je Stufe":log.method==="drop"?targetLabel(d)+" Wiederholungen für reguläre Arbeitssätze, Drop-Stufen separat":targetLabel(d)+" Wiederholungen pro schwerem Arbeitssatz"}; ${isAssistedPullup(d)?"Unterstützungsschritt (bei Fortschritt abziehen)":"Steigerungsschritt"}: ${fmt(d.step)} kg`);
+    lines.push(`${knownMethod(log.method)==="stair"?"Stufenfolge: 3/4/5/6/7; ":""}${isAssistedPullup(d)?"Unterstützungsschritt":"Gewichtsschritt"}: ${fmt(d.step)} kg`);
     lines.push("");
   });
   const timeline=chronologicalSetEntries(entries,day);
   if(timeline.length){
     lines.push("GERÄTEÜBERGREIFENDE SATZCHRONOLOGIE (nur individuell gespeicherte Sätze):");
     if(timeline.some(x=>x.pending))lines.push("Offene Übungen anhand ihrer gespeicherten Sätze berücksichtigen und nicht als abgeschlossen werten.");
-    timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${methodLabel(x.method)} · ${trainingSetLabel(x.i,validMethod(x.method),x.hasWarmup)} · ${fmt(x.weight)} kg × ${x.reps}${x.pending?" · Übung offen":""}`));
+    timeline.forEach(x=>lines.push(`${new Date(x.ms).toLocaleTimeString("de-DE")} · ${x.name} · ${methodLabel(x.method)} · ${trainingSetLabel(x.i,validMethod(x.method),x.hasWarmup)} · ${fmt(x.weight)} kg × ${x.reps}${x.pending?" · Übung offen":""}${knownMethod(x.method)==="restPause"&&x.restPauseSeconds!=null?" · vorgesehene Pause "+rpSeconds(x.restPauseSeconds)+" s":""}`));
   }
   return lines.join("\n");
 }
@@ -851,54 +938,10 @@ function openChatGPT(){
 
 let muscleReturn="detail";
 
-const TARGET_RANGES=[
- [/^bankdrücken$/,6,10],[/^schrägbankdrücken$/,6,10],
- [/^shoulder press$/,8,12],[/^(?:full?down|pulldown) machine$/,8,12],
- [/^seated cable row$/,8,12],[/^rear delt pec fly$/,12,15],[/^rear delt pec fly\s*[-–—]\s*reverse$/,12,15],
- [/^bizeps(?: \(kabelzug\))?$/,8,12],[/^trizeps(?: \(kabelzug\))?$/,8,12],
- [/^legs extensions$/,10,15],[/^prone leg curl$/,10,15],
- [/^glute isolator$/,10,15],[/^hip adduktion(?: \/ nach innen)?$/,12,15],
- [/^hip abduction(?: \/ nach außen)?$/,12,20],[/^wade$/,10,15],
- [/^roman chair$/,10,15],[/^bauch$/,10,15],[/^cable rotation$/,12,15]
-];
 function isAssistedPullup(d){
- return /^(?:klimmzüge|klimmzug|assisted pull[ -]?up|assisted pull[ -]?ups)(?:\\s*\\(.*\\))?$/i.test(String(d.name||"").trim());
+ return /^(?:klimmzüge|klimmzug|assisted pull[ -]?up|assisted pull[ -]?ups)(?:\s*\(.*\))?$/i.test(String(d.name||"").trim());
 }
-function targetRange(d){
- const name=String(d.name||"").trim().toLowerCase();
- return {min:8,max:8};
-}
-function targetLabel(d){const r=targetRange(d);return r.min===r.max?String(r.max):`${r.min}–${r.max}`}
-function progressionCheck(d,log){
-  if(isSpecial(log))return false;
- const {max}=targetRange(d),weights=setWeightsArray(log,d),reps=repsArray(log,d);
- // New 4-set sessions: first set is explicitly a warmup; legacy logs keep previous behavior.
- const start=log?.warmupFirst===true?1:0;
- const top=Math.max(...weights.slice(start),0);
- const working=reps.filter((_,i)=>i>=start&&weights[i]===top);
- return working.length>0&&working.every(x=>x>=max);
-}
-function progressionAdvice(d){
- const range=targetRange(d);
- if(!d.logs?.length)return {good:false,title:`Startgewicht: ${fmt(d.weight)} kg`,text:`Zielbereich ${targetLabel(d)} Wiederholungen. Starte mit sauberer Technik.`};
- const last=d.logs[0],top=topSetWeight(last,d),step=Number(d.step)||0;
-  if(isSpecial(last))return {good:false,title:`➡️ ${fmt(d.weight)} kg reguläres Arbeitsgewicht`,text:"Intensitätstechnik separat bewerten; keine automatische Steigerung."};
- const ready=progressionCheck(d,last);
- if(isAssistedPullup(d)){
-   if(ready&&step>0){
-     const next=Math.max(0,top-step);
-     if(next<top)return {good:true,title:`📉 Nächstes Mal ${fmt(next)} kg Unterstützung testen`,text:`Die kg-Angabe ist Unterstützung, kein zusätzliches Trainingsgewicht. Alle schweren Arbeitssätze erreichten mindestens ${range.max} Wiederholungen. Reduziere die Hilfe um den kleinsten verfügbaren Schritt; bei weniger Unterstützung darfst du wieder am unteren Ende (${range.min}) beginnen.`};
-     return {good:false,title:"✅ Ohne Geräteunterstützung",text:"Die Unterstützung beträgt bereits 0 kg. Keine weitere Verringerung möglich."};
-   }
-   return {good:false,title:`➡️ ${fmt(top)} kg Unterstützung halten`,text:`Bei Klimmzügen bedeutet weniger kg mehr Eigenleistung. Ziel: ${targetLabel(d)} Wiederholungen in allen schweren Arbeitssätzen erreichen, erst dann die Unterstützung um den kleinsten Schritt senken. Bei Schwierigkeiten die Hilfe nicht vorschnell verringern.`};
- }
- if(ready&&step>0)return {good:true,title:`📈 Nächstes Mal ${fmt(top+step)} kg testen`,text:`Alle dokumentierten schweren Arbeitssätze mit ${fmt(top)} kg erreichten mindestens ${range.max} Wiederholungen. Erhöhe um den kleinsten verfügbaren Schritt. Nach der Erhöhung sind ${range.min} Wiederholungen wieder ausreichend.`};
- return {good:false,title:`➡️ ${fmt(top)} kg halten`,text:`Ziel ${targetLabel(d)} Wiederholungen. Erst steigern, wenn alle schweren Arbeitssätze am höchsten Arbeitsgewicht mindestens ${range.max} saubere Wiederholungen erreichen. Aufwärmsätze mit weniger Gewicht zählen nicht mit.`};
-}
-function adviceHtml(d){
-  const a=progressionAdvice(d);
-  return `<div class="coachBox ${a.good?"good":""}"><div class="coachTitle">Empfehlung zur Steigerung</div><b>${a.title}</b><div class="small" style="margin-top:5px;color:inherit">${a.text}</div></div>`;
-}
+// No automatic repetition-threshold progression; actual sets and explicit training notes are evaluated below.
 function muscleInfo(d){
   const raw=(d.name||"").trim(), n=raw.toLowerCase();
   let main=[],secondary=[],subtitle="";
@@ -1073,10 +1116,11 @@ function closeMuscles(){
 }
 
 function bestWeight(d){
+  if(isAssistedPullup(d)){const vals=(d.logs||[]).flatMap(log=>coachWorkSets(d,log).filter(x=>x.reps>0).map(x=>x.weight));return vals.length?Math.min(...vals):Number(d.weight)||0;}
   const vals=[Number(d.weight)||0,...(d.logs||[]).map(x=>topSetWeight(x,d))];
   return Math.max(...vals);
 }
-function drawChart(canvas,logs){
+function drawChart(canvas,logs,d){
   if(!canvas||!logs.length)return;
   const ctx=canvas.getContext("2d");
   const rect=canvas.getBoundingClientRect();
@@ -1088,7 +1132,7 @@ function drawChart(canvas,logs){
   ctx.clearRect(0,0,w,h);
 
   const data=[...logs].reverse().slice(-12);
-  const vals=data.map(x=>topSetWeight(x,{weight:x.weight}));
+  const vals=data.map(x=>isAssistedPullup(d)?(sets=>sets.length?Math.min(...sets):Number(x.weight)||0)(coachWorkSets(d,x).filter(s=>s.reps>0).map(s=>s.weight)):topSetWeight(x,{weight:x.weight}));
   const min=Math.min(...vals),max=Math.max(...vals);
   const range=Math.max(1,max-min);
 
@@ -1153,7 +1197,7 @@ function showEditDevice(id){
   $("weight").value=d.weight;
   $("step").value=d.step;
   $("sets").value=TRAINING_SETS;
-  $("reps").value=d.reps;
+
   $("notes").value=d.notes||"";
   $("formTitle").textContent="Gerät bearbeiten";
   $("saveBtn").textContent="Änderungen speichern";
@@ -1322,45 +1366,73 @@ function sortedTodayIds(ids){
 }
 let todayPickerOpen=false;
 
-function coachWorkSets(d,log){
+function allLoggedSets(d,log){
  if(!log)return [];
  const r=repsArray(log,d),w=setWeightsArray(log,d);
- return r.map((reps,i)=>({reps,weight:w[i]})).slice(log.warmupFirst===true?1:0).filter(s=>Number.isFinite(s.weight));
+ return r.map((reps,i)=>({reps,weight:w[i],index:logSetIndex(log,i),label:logSetLabel(log,i),isWarmup:logHasRoles(log)&&logSetIndex(log,i)===0}));
 }
+function coachWorkSets(d,log){return allLoggedSets(d,log).filter(s=>!s.isWarmup&&Number.isFinite(s.weight)&&Number.isFinite(s.reps))}
+function regularWorkSets(d,log){
+ const m=knownMethod(log?.method),sets=coachWorkSets(d,log);
+ if(m==="stair")return [];
+ if(m==="drop"||m==="restPause")return sets.filter(s=>logHasRoles(log)?s.index>=1&&s.index<=3:s.index<3);
+ return sets;
+}
+function methodMetrics(d,log){
+ const m=knownMethod(log?.method),all=allLoggedSets(d,log),work=coachWorkSets(d,log),regular=regularWorkSets(d,log);
+ const extra=(m==="drop"||m==="restPause")?work.filter(s=>logHasRoles(log)?s.index>=4:s.index>=3):[];
+ const sum=sets=>sets.reduce((n,x)=>n+(Number.isFinite(x.reps)?x.reps:0),0);
+ const volume=sets=>sets.reduce((n,x)=>n+(Number.isFinite(x.reps)&&Number.isFinite(x.weight)?x.reps*x.weight:0),0);
+ const ref=regular.find(x=>x.index===3);
+ return {regularSets:regular.filter(s=>s.reps>0).length,regularReps:sum(regular),extraStages:extra.filter(s=>s.reps>0).length,dropReps:m==="drop"?sum(extra):0,restPauseReps:m==="restPause"?sum(extra):0,stairBlocks:m==="stair"&&work.some(s=>s.reps>0)?1:0,stairReps:m==="stair"?sum(work):0,totalReps:sum(all),volumeKgReps:volume(all),workVolumeKgReps:volume(work),regularVolumeKgReps:volume(regular),extraVolumeKgReps:volume(extra),restPauseWeightMismatch:m==="restPause"&&!!ref&&extra.some(s=>s.weight!==ref.weight),restPauseWeightUnverified:m==="restPause"&&extra.length>0&&!ref};
+}
+function refreshRestPauseMetrics(d,log){
+ const m=methodMetrics(d,log);
+ Object.assign(log,{restPauseStagesCompleted:m.extraStages,regularReps:m.regularReps,restPauseReps:m.restPauseReps,totalReps:m.totalReps,volumeKgReps:m.volumeKgReps,workVolumeKgReps:m.workVolumeKgReps,regularVolumeKgReps:m.regularVolumeKgReps,restPauseVolumeKgReps:m.extraVolumeKgReps,restPauseWeightMismatch:m.restPauseWeightMismatch,restPauseWeightUnverified:m.restPauseWeightUnverified});
+}
+function restPauseDetails(d,log){
+ const m=methodMetrics(d,log),planned=Number.isInteger(log.restPausePlannedStages)?log.restPausePlannedStages:null;
+ return [
+  "Vorgesehene Rest-Pause-Dauer: "+(log.restPauseSeconds!=null?rpSeconds(log.restPauseSeconds)+" Sekunden":"nicht dokumentiert"),
+  "Rest-Pause-Stufen absolviert: "+m.extraStages+(planned!==null?" / "+planned+" vorgesehen":""),
+  ...(Array.isArray(log.restPausePauses)&&log.restPausePauses.length?["Vorgesehene Einzelpausen: "+log.restPausePauses.map(p=>trainingSetLabel(p.afterIndex,"restPause")+" → "+rpSeconds(p.seconds)+" s").join(", ")]:[]),
+  "Reguläre Arbeitswiederholungen: "+m.regularReps,
+  "Zusätzliche Rest-Pause-Wiederholungen: "+m.restPauseReps,
+  "Gesamtwiederholungen: "+m.totalReps,
+  (isAssistedPullup(d)?"Erfasste Unterstützung × Wiederholungen (kein effektives Lastvolumen): ":"Gesamtvolumen inkl. Aufwärmsatz und Zusatzstufen: ")+fmt(m.volumeKgReps)+" kg·Wdh.",
+  ...(m.restPauseWeightMismatch?["Abweichende Stufengewichte: kein vollständig gewichtsgleicher Rest-Pause-Block."]:m.restPauseWeightUnverified?["Gewichtsgleichheit nicht verifizierbar: dritter Arbeitssatz fehlt."]:[]),
+  ...(log.restPauseEndedEarly?["Block vorzeitig beendet; nicht absolvierte Stufen nicht bewertet."]:[])
+ ];
+}
+function historyDetailsHtml(d,log){
+ if(!isRestPause(log))return setDetailText(log,d);
+ const rows=allLoggedSets(d,log).map((x,i)=>{
+  const t=log.setTimestamps?.[i],date=t?.savedAt?new Date(t.savedAt):null;
+  const time=date&&!Number.isNaN(date.getTime())?" <span class='setTime'>("+esc(t.source==="set"?"einzeln gespeichert ":"beim Abschluss erfasst ")+esc(date.toLocaleTimeString("de-DE"))+")</span>":"";
+  return esc(x.label)+": "+fmt(x.weight)+" kg × "+(x.reps??"–")+time;
+ }).join("<br>");
+ return "<div>"+rows+"</div><div class='methodStats'>"+restPauseDetails(d,log).map(esc).join("<br>")+"</div>";
+}
+
 function coachLatestNote(d){
  const log=(d.logs||[]).find(x=>typeof x.trainingDecision==="string"||(typeof x.trainingNote==="string"&&x.trainingNote.trim()));
  return log?{text:typeof log.trainingNote==="string"?log.trainingNote.trim():"",date:log.date,decision:log.trainingDecision||null,freeText:typeof log.trainingNoteFreeText==="string"?log.trainingNoteFreeText:""}:null;
 }
 function coachRecommendation(d){
  const last=d.logs?.[0], note=coachLatestNote(d), assisted=isAssistedPullup(d), step=Number(d.step)||0;
- const standard=isSpecial(last)?[]:coachWorkSets(d,last).slice(0,3);
+ const standard=regularWorkSets(d,last).filter(s=>!logHasRoles(last)||s.index<=3);
  const base=standard.length?standard[0].weight:Number(d.weight)||0;
  const n=normName(note?.decision?note.freeText:note?.text||"");
  const result=(level,title,weight,reason)=>({level,title,weight,reason,note,assisted});
- if(note?.decision&&note.decision!=="auto"){
-   if(/schmerz|stech|verletz|pause|abbrech/.test(n))return result("red","Notiz beachten – Belastung prüfen",base,"Bei Beschwerden keine Steigerung empfehlen.");
-   if(note.decision==="hold")return result("yellow",assisted?"Unterstützung halten":"Gewicht halten",base,"Deine Auswahl hat Vorrang.");
-   if(note.decision==="decrease")return result("red",assisted?"Mehr Unterstützung prüfen":"Gewicht verringern",assisted?base+step:Math.max(0,base-step),"Deine Auswahl hat Vorrang; verfügbaren Gewichtsschritt prüfen.");
-   if(note.decision==="increase"){
-     if(/nicht.*erhoh|noch nicht|zu schwer|reduzier|senk|weniger gewicht/.test(n))return result("yellow","Widersprüchliche Notiz prüfen",base,"Freitext und Auswahl widersprechen sich. Gewicht vorerst halten.");
-     const next=assisted?Math.max(0,base-step):base+step;
-     if(step<=0||next===base)return result("yellow","Steigerung individuell prüfen",base,"Kein weiterer geeigneter Gewichtsschritt hinterlegt.");
-     return result("green",assisted?"Weniger Unterstützung testen":"Erhöhung testen",next,"Deine Auswahl hat Vorrang. Nur bei sauberer Technik und ausreichender Reserve.");
-   }
+ if(/schmerz|stech|verletz|abbrech/.test(n))return result("red","Notiz beachten – Belastung prüfen",base,"Bei Beschwerden keine Steigerung empfehlen.");
+ if(note?.decision==="hold")return result("yellow",assisted?"Unterstützung halten":"Gewicht halten",base,"Deine persönliche Angabe.");
+ if(note?.decision==="decrease")return result("yellow",assisted?"Mehr Unterstützung prüfen":"Gewicht verringern prüfen",assisted?base+step:Math.max(0,base-step),"Deine persönliche Angabe; keine automatische Bewertung.");
+ if(note?.decision==="increase"){
+  if(/nicht.*erhoh|noch nicht|zu schwer|reduzier|senk|weniger gewicht/.test(n))return result("yellow","Widersprüchliche Notiz prüfen",base,"Freitext und Auswahl widersprechen sich.");
+  const next=assisted?Math.max(0,base-step):base+step;
+  return result("yellow","Gewichtssteigerung individuell prüfen",next,"Persönliche Entscheidung; nur mit ausreichender Reserve und sauberer Technik. Zusatzstufen sind kein Nachweis.");
  }
- if(note?.text){
-   if(/schmerz|stech|verletz|pause|abbrech/.test(n))return result("red","Notiz beachten – Belastung prüfen",base,"Keine automatische Steigerung.");
-   if(/reduzier|senk|weniger gewicht|zu schwer/.test(n)&&!assisted)return result("red","Notiz: Gewicht reduzieren prüfen",base,"Gewicht manuell anpassen.");
-   return result("yellow","Notiz hat Vorrang",base,"Vor einer Änderung die Notiz prüfen; keine automatische Steigerung.");
- }
- if(isSpecial(last))return result("yellow","Intensitätstechnik separat bewerten",base,"Keine automatische Progression aus Dropset oder 3–7 Treppe ableiten.");
- if(!last||standard.length<3||last.warmupFirst!==true)return result("yellow","Gewicht prüfen / halten",base,"Drei eindeutig dokumentierte Arbeitssätze erforderlich.");
- if(assisted)return result("yellow","Unterstützung individuell prüfen",base,"Weniger Hilfe bedeutet mehr Belastung. Ziel: ein freier Klimmzug.");
- const target=isLocalFit(d)||/cable rotation/.test(normName(d.name))?12:targetRange(d).max;
- const same=standard.every(s=>s.weight===base);
- if(same&&standard.every(s=>s.reps>=target)&&step>0)return result("green","Steigerung möglich",base+step,"Nur bei sauberer Technik und 1–2 Wiederholungen Reserve. Sonst halten.");
- if(same&&standard.filter(s=>s.reps<6).length>=2)return result("red","Reduktion prüfen",Math.max(0,base-step),"Mindestens zwei Arbeitssätze unter sechs Wiederholungen.");
- return result("yellow","Gewicht beibehalten",base,"Erst drei stabile Arbeitssätze am gleichen Gewicht; zusätzliche Sätze separat betrachten.");
+ return result("yellow","Keine automatische Gewichtsentscheidung",base,"Belastung, Technik, Wiederholungsreserve und Vergleichswerte individuell prüfen. "+(assisted?"Weniger Unterstützung bedeutet mehr Belastung.":"Keine feste Wiederholungsvorgabe."));
 }
 function coachAdviceHtml(d){
  const note=coachLatestNote(d);
@@ -1368,40 +1440,47 @@ function coachAdviceHtml(d){
  return '<div class="neutralTrainingNote"><b>📝 Meine Notiz</b>'+(note?.text?'<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(note.text)+'</div>'+(date&&!Number.isNaN(date.getTime())?'<small>'+esc(date.toLocaleDateString("de-DE"))+'</small>':""):'<small>Keine Notiz vorhanden</small>')+'</div>';
 }
 function coachComparison(d,current,previous){
- if(isSpecial(current)||isSpecial(previous))return "Trainingsmethoden separat bewerten: kein direkter Vergleich mit klassischer 3×8-Progression.";
+ if(knownMethod(current?.method)==="stair"||knownMethod(previous?.method)==="stair")return "3–7-Treppe separat nach ihren Stufen beurteilen; kein direkter Volumenvergleich mit regulären Sätzen.";
  if(!previous)return "Erster dokumentierter Vergleich: noch keine vorherige Einheit.";
- if(current.warmupFirst!==true||previous.warmupFirst!==true)return "Vergleich eingeschränkt: Aufwärmsätze nicht eindeutig gekennzeichnet.";
- const a=coachWorkSets(d,current).slice(0,3),b=coachWorkSets(d,previous).slice(0,3);
+ if(!logHasRoles(current)||!logHasRoles(previous))return "Vergleich eingeschränkt: Aufwärmsätze nicht eindeutig gekennzeichnet.";
+ const a=regularWorkSets(d,current).slice(0,3),b=regularWorkSets(d,previous).slice(0,3);
  const show=s=>s.map(x=>fmt(x.weight)+" kg × "+x.reps).join(" / ");
  let result="Keine eindeutige Verbesserung ableitbar: unterschiedliche Satzgewichte oder Satzanzahl.";
  if(a.length&&a.length===b.length&&a.every((s,i)=>s.weight===b[i].weight)){
    const diff=a.reduce((n,s)=>n+s.reps,0)-b.reduce((n,s)=>n+s.reps,0);
    result=diff>0?"+"+diff+" Wiederholungen bei gleichen Gewichten":diff<0?diff+" Wiederholungen bei gleichen Gewichten":"Gleiche Wiederholungsleistung";
  }else if(a.length&&a.length===b.length&&a.every((s,i)=>s.reps>=b[i].reps&&(isAssistedPullup(d)?s.weight<=b[i].weight:s.weight>=b[i].weight))&&a.some((s,i)=>s.weight!==b[i].weight))result="Mehr Belastung bei mindestens gleicher Wiederholungsleistung.";
- return "Letztes Training: "+show(b)+"\nHeute: "+show(a)+"\n"+result;
+ return "Reguläre Arbeitssätze (Zusatzstufen separat)\nLetztes Training: "+show(b)+"\nHeute: "+show(a)+"\n"+result+"\nKeine automatische Gewichtsentscheidung ohne ausreichende Informationen.";
 }
 function coachEntries(from,to){
  const entries=[];
  state.devices.forEach(d=>(d.logs||[]).forEach(log=>{const k=dateKey(log.date);if(k>=from&&k<=to)entries.push({d,log})}));
  return entries;
 }
-function countedWorkSets(d,log){
- const sets=coachWorkSets(d,log);
- if(log.method==="stair")return sets.some(s=>s.reps>0)?1:0;
- return (log.method==="drop"?sets.slice(0,3):sets).filter(s=>s.reps>0).length;
-}
+function countedWorkSets(d,log){return methodMetrics(d,log).regularSets}
 function coachVolume(entries){
  const groups={};
- entries.forEach(({d,log})=>{
- const g=plannerPrimaryGroup(d),count=countedWorkSets(d,log);
- groups[g]=(groups[g]||0)+count;
- });
+ entries.forEach(({d,log})=>{const g=plannerPrimaryGroup(d);groups[g]=(groups[g]||0)+countedWorkSets(d,log)});
  return groups;
+}
+function aggregateMethodStats(entries){
+ return entries.reduce((a,{d,log})=>{
+  const m=methodMetrics(d,log);
+  for(const k of ["regularSets","regularReps","dropReps","restPauseReps","stairBlocks","stairReps"])a[k]+=m[k];
+  if(!isAssistedPullup(d))a.volumeKgReps+=m.volumeKgReps;
+  else a.assistedVolume+=m.volumeKgReps;
+  return a;
+ },{regularSets:0,regularReps:0,dropReps:0,restPauseReps:0,stairBlocks:0,stairReps:0,volumeKgReps:0,assistedVolume:0});
+}
+function methodStatsHtml(entries){
+ const a=aggregateMethodStats(entries),row=(label,v)=>'<div class="coachVolume"><span>'+label+'</span><b>'+v+'</b></div>';
+ return row("Reguläre Arbeitswiederholungen",a.regularReps)+row("Zusätzliche Dropset-Wdh.",a.dropReps)+row("Zusätzliche Rest-Pause-Wdh.",a.restPauseReps)+row("3–7-Blöcke / Wdh.",a.stairBlocks+" / "+a.stairReps)+row("Erfasstes Gesamtvolumen inkl. Aufwärmen",fmt(a.volumeKgReps)+" kg·Wdh.")+(a.assistedVolume?row("Unterstützung × Wdh. (separat)",fmt(a.assistedVolume)):"");
 }
 function renderCoachSummary(){
  const today=dateKey(new Date()),week=dateKey(startOfWeek(new Date())),entries=coachEntries(week,today),volume=coachVolume(entries);
  const max=Math.max(1,...Object.values(volume));
- $("weeklyVolumeBody").innerHTML='<p class="planHint">Montag bis heute · direkte dokumentierte Arbeitssätze je Hauptmuskelgruppe. Dropset-Stufen zählen nicht zusätzlich; eine 3–7-Treppe zählt als ein Block. Ältere Einträge ohne Aufwärmkennzeichnung können Aufwärmsätze enthalten.</p>'+BODY_GROUPS.map(g=>'<div class="coachVolume"><span>'+esc(g)+'</span><b>'+(volume[g]||0)+' Sätze</b></div><div class="planProgress"><span style="width:'+((volume[g]||0)/max*100)+'%"></span></div>').join("");
+ $("weeklyVolumeBody").innerHTML='<p class="planHint">Montag bis heute · direkte dokumentierte Arbeitssätze je Hauptmuskelgruppe. Dropset- und Rest-Pause-Stufen sowie 3–7-Blöcke werden separat erfasst. Ältere Einträge ohne Aufwärmkennzeichnung können Aufwärmsätze enthalten.</p>'+BODY_GROUPS.map(g=>'<div class="coachVolume"><span>'+esc(g)+'</span><b>'+(volume[g]||0)+' Sätze</b></div><div class="planProgress"><span style="width:'+((volume[g]||0)/max*100)+'%"></span></div>').join("");
+ $("weeklyVolumeBody").innerHTML+=methodStatsHtml(entries);
  const box=$("dailyBalance"),plan=getTodayPlanSession(),day=entries.filter(x=>dateKey(x.log.date)===today);
  const complete=!!plan?.deviceIds.length&&plan.deviceIds.every(id=>plan.completed.includes(id));
  box.hidden=!complete;
@@ -1415,7 +1494,7 @@ function renderCoachSummary(){
  });
  const times=day.flatMap(x=>[new Date(x.log.completedAt||x.log.date).getTime(),...(x.log.setTimestamps||[]).filter(t=>t?.source==="set").map(t=>new Date(t.savedAt).getTime())]).filter(Number.isFinite);
  const duration=times.length>=2?Math.round((Math.max(...times)-Math.min(...times))/60000):null;
- box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Arbeitssätze / 3–7-Blöcke heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeitspanne der gespeicherten Sätze und Abschlüsse</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>';
+ box.innerHTML='<h3>🏆 Training abgeschlossen!</h3><div class="coachVolume"><span>Geplante Übungen</span><b>'+plan.completed.length+' / '+plan.deviceIds.length+'</b></div><div class="coachVolume"><span>Reguläre Arbeitssätze heute</span><b>'+sets+'</b></div><div class="coachVolume"><span>Neue Gewichtsrekorde</span><b>'+prs.size+'</b></div><div class="coachVolume"><span>Zeitspanne der gespeicherten Sätze und Abschlüsse</span><b>'+(duration===null?'–':duration+' Min.')+'</b></div><p class="planHint">Trainiert: '+esc(Object.keys(coachVolume(day)).join(", "))+'</p>'+methodStatsHtml(day);
 }
 
 function renderTodayList(){
@@ -1516,31 +1595,55 @@ function showCalendarDay(k,map=trainingDays()){
   const rows=map[k]||[];
   const label=new Date(k+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
   $("calendarDayDetail").innerHTML=rows.length
-    ? `<b>${label}</b><br>${rows.map(x=>`${esc(x.device.name)} · <b>${setDetailText(x.log,x.device)}</b> · ${methodLabel(x.log.method)}`).join("<br>")}`
+    ? `<b>${label}</b><br>${rows.map(x=>`${esc(x.device.name)} · <b>${setDetailText(x.log,x.device)}</b> · ${methodLabel(x.log.method)}${isRestPause(x.log)?"<br>"+restPauseDetails(x.device,x.log).map(esc).join(" · "):""}`).join("<br>")}`
     : plannedForKey(k) ? `<b>${label}</b><br><b>Dein Trainingsplan</b><br><br>${(getCustomPlan(k)?.deviceIds||[]).map(id=>state.devices.find(d=>d.id===id)).filter(Boolean).map(x=>`• ${esc(x.name)}`).join("<br>")}` : `<b>${label}</b><br>Kein Training gespeichert.`;
 }
 function timerText(s){return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+let timerAudio=null;
+function prepareTimerAudio(){
+ try{const A=window.AudioContext||window.webkitAudioContext;if(A){timerAudio=timerAudio||new A();if(timerAudio.state==="suspended")timerAudio.resume().catch(()=>{})}}catch(e){}
+}
 function paintTimer(){
-  $("timerClock").textContent=timerText(Math.max(0,timer.remaining));
-  $("restTimer").style.display="block";
+ $("timerClock").textContent=timerText(Math.max(0,timer.remaining));
+ $("restTimer").style.display="block";$("timerPlus").hidden=timer.kind==="restPause";
 }
-function startRestTimer(seconds=90,label="Bereit für den nächsten Satz"){
-  if(timer.handle)clearInterval(timer.handle);
-  timer.seconds=seconds; timer.remaining=seconds; timer.deadline=Date.now()+seconds*1000; timer.label=label; $("timerLabel").textContent=label; paintTimer();
-  timer.handle=setInterval(()=>{
-    timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000)); paintTimer();
-    if(timer.remaining<=0){
-      clearInterval(timer.handle);timer.handle=null;
-      $("timerLabel").textContent="Weiter geht’s 💪";
-      try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
-      try{
-        const A=window.AudioContext||window.webkitAudioContext,ctx=new A(),o=ctx.createOscillator(),g=ctx.createGain();
-        o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(ctx.currentTime+.22);
-      }catch(e){}
-    }
-  },1000);
+function keepTimerState(){
+ try{if(timer.handle)sessionStorage.setItem("fitness_active_timer",JSON.stringify({seconds:timer.seconds,deadline:timer.deadline,label:timer.label,kind:timer.kind,owner:timer.owner,nextIndex:timer.nextIndex,vibration:timer.vibration}));else sessionStorage.removeItem("fitness_active_timer")}catch(e){}
 }
-function stopRestTimer(){if(timer.handle)clearInterval(timer.handle);timer.handle=null;$("restTimer").style.display="none"}
+function timerTick(){
+ if(!timer.handle)return;
+ timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000));paintTimer();
+ if(timer.remaining>0)return;
+ clearInterval(timer.handle);timer.handle=null;keepTimerState();
+ $("timerLabel").textContent="Weiter geht’s 💪";
+ if(timer.vibration!==false){try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}}
+ try{
+  const A=window.AudioContext||window.webkitAudioContext,ctx=timerAudio||(A&&new A());
+  if(ctx){const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(ctx.currentTime+.22)}
+ }catch(e){}
+}
+function startRestTimer(seconds=90,label="Bereit für den nächsten Satz",options={}){
+ if(timer.handle)clearInterval(timer.handle);prepareTimerAudio();
+ Object.assign(timer,{seconds,remaining:seconds,deadline:Date.now()+seconds*1000,label,kind:options.kind||"normal",owner:options.owner||null,nextIndex:options.nextIndex??null,vibration:options.vibration!==false});
+ $("timerLabel").textContent=label;paintTimer();
+ timer.handle=setInterval(timerTick,250);keepTimerState();
+}
+function startRestPauseTimer(d,nextIndex=null){
+ const settings=rpDraftSettings(d);
+ startRestTimer(settings.restPauseSeconds,nextIndex!=null?"Rest-Pause · nächste Stufe "+(nextIndex-3):"Rest-Pause · kurze Satzpause",{kind:"restPause",owner:d.id,nextIndex,vibration:settings.restPauseVibration});
+}
+function stopRestTimer(){
+ if(timer.handle)clearInterval(timer.handle);timer.handle=null;keepTimerState();$("restTimer").style.display="none";
+}
+function restoreTimer(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem("fitness_active_timer")||"null");
+  if(!saved||!Number.isFinite(saved.deadline)||saved.deadline<=Date.now()){sessionStorage.removeItem("fitness_active_timer");return}
+  Object.assign(timer,saved,{remaining:Math.ceil((saved.deadline-Date.now())/1000)});
+  $("timerLabel").textContent=timer.label;paintTimer();timer.handle=setInterval(timerTick,250);
+ }catch(e){}
+}
+
 function stairTimerButtonHtml(d){
   return `<div class="stairTimerPreset" ${selectedMethod(d)==="stair"?"":"hidden"}><button class="full" type="button" data-rest="${STAIR_REST_SECONDS}" data-stair-rest>⏱ 15 Sekunden Treppenpause starten</button></div>`;
 }
@@ -1642,15 +1745,8 @@ async function showDevice(id){
   $("deviceDetailHeader").style.display="block";
   $("deviceList").style.display="block";
 
-  const last=d.logs[0];
-  const ok=last?.success;
-  const rec=!last
-    ? `Startgewicht: ${fmt(d.weight)} kg`
-    : ok
-      ? `Nächstes Ziel: ${fmt(Number(d.weight)+Number(d.step))} kg`
-      : `Gewicht halten: ${fmt(d.weight)} kg`;
 
-  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${setDetailText(x,d)}${x.method?`<br><span class="methodTag">${methodLabel(x.method)}</span>`:""}${x.trainingNote?`<br>📝 ${esc(x.trainingNote)}`:""}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
+  const historyRow=(x,i)=>`<div style="padding:10px 0;border-bottom:1px solid #e5e7eb"><b>${new Date(x.date).toLocaleDateString("de-DE")}</b>: ${historyDetailsHtml(d,x)}${x.method?`<br><span class="methodTag">${methodLabel(x.method)}</span>`:""}${x.trainingNote?`<br>📝 ${esc(x.trainingNote)}`:""}<br><button class="secondary" data-edit-log="${i}" style="margin-top:7px">✏️ Eintrag korrigieren</button></div>`;
   const latestLog=d.logs.length?historyRow(d.logs[0],0):"Noch kein Training gespeichert.";
   const olderLogs=d.logs.length>1?d.logs.slice(1).map((x,i)=>historyRow(x,i+1)).join(""):"";
 
@@ -1658,8 +1754,8 @@ async function showDevice(id){
     <div class="deviceHead">
       <div>
         <div class="title">${esc(d.name)}</div>
-        <div class="meta">${esc(d.muscle)} · Standardziel ${exerciseSetCount(d)-1} × ${targetLabel(d)} · +${fmt(d.step)} kg</div>
-        <div class="prBox">🏆 Bestleistung: ${fmt(bestWeight(d))} kg</div>
+        <div class="meta">${esc(d.muscle)} · ${exerciseSetCount(d)-1} reguläre Arbeitssätze · +${fmt(d.step)} kg</div>
+        <div class="prBox">🏆 ${isAssistedPullup(d)?"Geringste Unterstützung":"Bestleistung"}: ${fmt(bestWeight(d))} kg</div>
       </div>
       <div data-photo-slot="${d.id}"><div class="placeholder">${d.hasPhoto?"Foto<br>wird geladen":"Foto<br>folgt"}</div></div>
     </div>
@@ -1678,14 +1774,16 @@ async function showDevice(id){
         <input id="s_${d.id}" type="number" inputmode="numeric" value="${methodSetCount(d)}" readonly>
       </div>
       <div>
-        <label>Ziel-Wiederholungen</label>
+        <label>Wiederholungen</label>
         <input id="detailMethodTarget" type="text" value="${methodTarget(d)}" readonly>
       </div>
     </div>
     ${stairTimerButtonHtml(d)}
+    ${rpControlsHtml(d)}
     <label>Gewicht & Wiederholungen je Satz</label>
     <div id="detailTrainingSets">${draftSetInputs(d,"sr_"+d.id,"sw_"+d.id)}</div>
     <button class="secondary full" type="button" id="addDetailSet">＋ Weiteren Arbeitssatz hinzufügen</button>
+    ${rpActionsHtml()}
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("detail")}
     <button class="full" id="saveTraining">Übung abschließen</button>
 
@@ -1708,7 +1806,7 @@ async function showDevice(id){
   </div>`;
 
   $("deviceList").querySelectorAll("[data-edit-log]").forEach(el=>el.onclick=()=>editTrainingLog(d.id,Number(el.dataset.editLog)));
-  bindMethodPicker(d,$("deviceList"),"detailTrainingSets","sr_"+d.id,"sw_"+d.id,"s_"+d.id,"detailMethodTarget","addDetailSet");
+  bindMethodPicker(d,$("deviceList"),"detailTrainingSets","sr_"+d.id,"sw_"+d.id,"s_"+d.id,"detailMethodTarget","addDetailSet",()=>saveTraining(d.id,true));
   $("saveTraining").onclick=()=>saveTraining(d.id);
   $("showMuscles").onclick=()=>openMuscles(d.id,"detail");
   $("editDevice").onclick=()=>showEditDevice(d.id);
@@ -1717,7 +1815,7 @@ async function showDevice(id){
   $("photoInput").onchange=e=>savePhoto(e,d.id);
   bindRestButtons($("deviceList"));
 
-  if(d.logs.length)requestAnimationFrame(()=>drawChart($("progressChart"),d.logs));
+  if(d.logs.length)requestAnimationFrame(()=>drawChart($("progressChart"),d.logs,d));
 
   const data=await mediaGet(d.id);
   if(data){
@@ -1735,7 +1833,7 @@ function resetForm(){
   $("weight").value=20;
   $("step").value=2.5;
   $("sets").value=TRAINING_SETS;
-  $("reps").value=8;
+
   $("notes").value="";
   $("formTitle").textContent="Gerät hinzufügen";
   $("saveBtn").textContent="Gerät speichern";
@@ -1749,7 +1847,6 @@ function saveDevice(){
     weight:n($("weight").value,0),
     step:n($("step").value,2.5),
     sets:TRAINING_SETS,
-    reps:n($("reps").value,8),
     notes:$("notes").value.trim()
   };
 
@@ -1773,7 +1870,7 @@ function editTrainingLog(id,index){
  area.className="card";
  area.style.marginTop="12px";
  area.innerHTML=`<h2>✏️ Training korrigieren</h2><div class="small">Bestehenden Eintrag überschreiben, keinen neuen erstellen.</div>
- <div id="editLogSets">${setInputsHtml("editRep",reps.length,d.reps,reps,"editWeight",weights,log.weight,validMethod(log.method),log.warmupFirst===true)}</div>
+ <div id="editLogSets">${setInputsHtml("editRep",reps.length,d.reps,reps,"editWeight",weights,log.weight,validMethod(log.method),logHasRoles(log),log.setIndices)}</div>
  <button class="full" id="confirmLogEdit">Korrektur speichern</button><button class="secondary full" id="cancelLogEdit">Abbrechen</button>`;
  const existing=document.getElementById("logEditArea");if(existing)existing.remove();
  area.id="logEditArea";
@@ -1785,62 +1882,70 @@ function editTrainingLog(id,index){
    const newWeights=readSetWeights("editWeight",reps.length,log.weight);
    if(newReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die Wiederholungen aller Sätze eintragen.");return}
    if(newReps.some(x=>x<0)||newWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Werte eingeben.");return}
-   log.setReps=newReps;log.setWeights=newWeights;
-   log.sets=newReps.length;log.reps=Math.min(...newReps);
-   log.weight=Math.max(...newWeights,0);
-   log.success=progressionCheck(d,log);
-   // Recalculate current top weight from the latest recorded session.
-   if(index===0&&!isSpecial(log))d.weight=log.weight;
-   log.up=!isSpecial(log)&&index+1<d.logs.length&&!isSpecial(d.logs[index+1])?log.weight>topSetWeight(d.logs[index+1],d):false;
-   if(persist())showDevice(id);
+   const edited={...log,setReps:newReps,setWeights:newWeights,sets:newReps.length,reps:Math.min(...newReps),weight:Math.max(...newWeights,0)};
+   if(isRestPause(edited))refreshRestPauseMetrics(d,edited);
+   const previousWeight=d.weight;
+   if(index===0&&!isSpecial(edited)){
+    const sets=regularWorkSets(d,edited);
+    if(sets.length)d.weight=isAssistedPullup(d)?Math.min(...sets.map(x=>x.weight)):Math.max(...sets.map(x=>x.weight));
+   }
+   d.logs[index]=edited;
+   if(persist())showDevice(id);else {d.logs[index]=log;d.weight=previousWeight}
+
  };
  area.scrollIntoView({behavior:"smooth",block:"start"});
 }
-async function saveTraining(id){
-  const d=state.devices.find(x=>x.id===id);
-  if(!d)return;
-  const s=currentTrainingSetCount("detailTrainingSets");
-  const setReps=readSetReps("sr_"+id,s,d.reps);
-  const setWeights=readSetWeights("sw_"+id,s,d.weight);
-  if(setReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die tatsächlichen Wiederholungen aller Sätze eintragen.");return}
-  const r=Math.min(...setReps);
-  const old=d.weight;
-  const top=Math.max(...setWeights,0);
-  if(setWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Gewichte aller Sätze eintragen.");return}
-    const trainingNote=await askTrainingNote(d);
-  if(trainingNote===null)return;
-    const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
-    const method=selectedMethod(d);
-    const previousDrafts=detachSetDraft(d);
-
-  if(method==="classic")d.weight=top;
-  d.logs.unshift({
-    date:new Date().toISOString(),
-    completedAt:new Date().toISOString(),
-    weight:top,
-    sets:s,
-    reps:r,
-    setReps:setReps,
-    setWeights:setWeights,
-    setTimestamps,
-    warmupFirst:true,
-     method,
-    trainingNote:trainingNote.text,
-    trainingDecision:trainingNote.decision,
-    trainingNoteFreeText:trainingNote.freeText,
-    success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true,method}),
-    up:method==="classic"&&top>old
-  });
-
-  if(persist()){
-    alert(coachComparison(d,d.logs[0],d.logs[1]));
-if(planEntryMode && getTodayPlanSession()){
-      markPlanDeviceDone(id);
-      showHome();
-    }else{
-      showDevice(id);
-    }
-  }else{d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;}
+function readTrainingForm(d,containerId,repPrefix,weightPrefix,early=false){
+ const method=selectedMethod(d),count=currentTrainingSetCount(containerId),rows=getSetDraft(d)?.rows||[];
+ const indices=[],reps=[],weights=[];
+ for(let i=0;i<count;i++){
+  let r=inputNumber(repPrefix+"_"+i),w=inputNumber(weightPrefix+"_"+i);
+  if(method==="restPause"&&!Number.isFinite(r)&&rows[i]?.savedAt){r=rows[i].reps;w=rows[i].weight}
+  if(method==="restPause"&&!Number.isFinite(r)&&$(repPrefix+"_"+i)?.value===""&&(early||i>=4))continue;
+  if(!Number.isInteger(r)||r<0||!Number.isFinite(w)||w<0){alert("Bitte gültiges Gewicht und tatsächliche Wiederholungen eintragen. Nicht absolvierte Rest-Pause-Stufen leer lassen.");return null}
+  indices.push(i);reps.push(r);weights.push(w);
+ }
+ if(!indices.length){alert("Es wurden keine Durchgänge dokumentiert.");return null}
+ if(method==="restPause"){
+  const missing=count-indices.length;
+  if(!early&&missing&&!confirm("Es werden nur die absolvierten Durchgänge gespeichert. "+missing+" nicht absolvierte Rest-Pause-Stufe(n) auslassen?"))return null;
+ }
+ return {method,count,indices,reps,weights,early:early||indices.length<count};
+}
+function buildTrainingLog(d,form,note){
+ const {method,count,indices,reps,weights,early}=form,now=new Date().toISOString();
+ const log={date:now,completedAt:now,weight:Math.max(...weights,0),sets:reps.length,reps:Math.min(...reps),setReps:reps,setWeights:weights,setTimestamps:collectSetTimestamps(d,reps,weights,indices),warmupFirst:indices[0]===0,method,trainingNote:note.text,trainingDecision:note.decision,trainingNoteFreeText:note.freeText};
+ if(method==="restPause"){
+  Object.assign(log,{setIndices:indices,restPauseSeconds:rpDraftSettings(d).restPauseSeconds,restPauseVibration:rpDraftSettings(d).restPauseVibration,restPausePlannedStages:Math.max(0,count-4),restPauseEndedEarly:!!early,restPausePauses:(getSetDraft(d)?.rows||[]).flatMap((r,i)=>r?.restPauseAfterSeconds!=null&&indices.includes(i)?[{afterIndex:i,seconds:r.restPauseAfterSeconds}]:[])});
+  refreshRestPauseMetrics(d,log);
+ }
+ // up is a factual change in recorded conventional working weight, never a repetition-based success signal.
+ const working=regularWorkSets(d,log);
+ const actual=working.length? (isAssistedPullup(d)?Math.min(...working.map(x=>x.weight)):Math.max(...working.map(x=>x.weight))):Number(d.weight);
+ log.up=method==="classic"&&(isAssistedPullup(d)?actual<Number(d.weight):actual>Number(d.weight));
+ return {log,actual};
+}
+async function commitTraining(d,containerId,repPrefix,weightPrefix,early=false){
+ const form=readTrainingForm(d,containerId,repPrefix,weightPrefix,early);if(!form)return false;
+ const note=await askTrainingNote(d);if(note===null)return false;
+ const {log,actual}=buildTrainingLog(d,form,note);
+ const old=d.weight,previousDrafts=detachSetDraft(d);
+ if(form.method==="classic"&&Number.isFinite(actual))d.weight=actual;
+ d.logs.unshift(log);
+ if(!persist()){d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;return false}
+ if(timer.kind==="restPause"&&timer.owner===d.id)stopRestTimer();
+ alert(coachComparison(d,d.logs[0],d.logs[1]));
+ return true;
+}
+async function saveTraining(id,early=false){
+ const d=state.devices.find(x=>x.id===id);if(!d)return;
+ if(!await commitTraining(d,"detailTrainingSets","sr_"+id,"sw_"+id,early))return;
+ if(planEntryMode&&getTodayPlanSession()){markPlanDeviceDone(id);showHome()}else showDevice(id);
+}
+async function completeWorkoutDevice(d,early=false){
+ if(!await commitTraining(d,"workoutTrainingSets","woRep","woWeight",early))return;
+ workout.index++;
+ if(workout.index>=workout.deviceIds.length)finishWorkout();else showWorkoutStep();
 }
 async function deleteDevice(id){
   if(!confirm("Gerät wirklich löschen?"))return;
@@ -1913,12 +2018,14 @@ function showWorkoutStep(){
     ${methodPickerHtml(d)}
     <div class="grid" style="margin-top:14px">
       <div><label style="color:#d1d5db">Sätze</label><input id="workoutMethodCount" type="number" value="${methodSetCount(d)}" readonly></div>
-      <div><label style="color:#d1d5db">Ziel-Wiederholungen</label><input id="workoutMethodTarget" type="text" value="${methodTarget(d)}" readonly></div>
+      <div><label style="color:#d1d5db">Wiederholungen</label><input id="workoutMethodTarget" type="text" value="${methodTarget(d)}" readonly></div>
     </div>
     ${stairTimerButtonHtml(d)}
+    ${rpControlsHtml(d)}
     <label style="color:#d1d5db">Gewicht & Wiederholungen je Satz</label>
     <div id="workoutTrainingSets">${draftSetInputs(d,"woRep","woWeight")}</div>
     <button class="secondary full" type="button" id="addWorkoutSet">＋ Weiteren Arbeitssatz hinzufügen</button>
+    ${rpActionsHtml()}
     <div class="small">Pausentimer starten:</div>${timerButtonsHtml("workout")}
     <button class="full" id="woSave">Übung abschließen & weiter</button>
     <div class="sessionNav">
@@ -1929,45 +2036,8 @@ function showWorkoutStep(){
 
   $("woMuscles").onclick=()=>openMuscles(d.id,"workout");
   bindRestButtons($("workoutSession"));
-  bindMethodPicker(d,$("workoutSession"),"workoutTrainingSets","woRep","woWeight","workoutMethodCount","workoutMethodTarget","addWorkoutSet");
-  $("woSave").onclick=async()=>{
-    const s=currentTrainingSetCount("workoutTrainingSets");
-    const setReps=readSetReps("woRep",s,d.reps);
-    if(setReps.some(x=>!Number.isInteger(x)||x<0)){alert("Bitte die Wiederholungen aller Sätze eintragen.");return}
-    const setWeights=readSetWeights("woWeight",s,d.weight);
-    const r=Math.min(...setReps);
-    const old=d.weight;
-    const top=Math.max(...setWeights,0);
-    if(setWeights.some(x=>!Number.isFinite(x)||x<0)){alert("Bitte gültige Gewichte aller Sätze eintragen.");return}
-    const trainingNote=await askTrainingNote(d);
-    if(trainingNote===null)return;
-    const setTimestamps=collectSetTimestamps(d,setReps,setWeights);
-    const method=selectedMethod(d);
-    const previousDrafts=detachSetDraft(d);
-    if(method==="classic")d.weight=top;
-    d.logs.unshift({
-      date:new Date().toISOString(),
-      completedAt:new Date().toISOString(),
-      weight:top,
-      sets:s,
-      reps:r,
-      setReps:setReps,
-      setWeights:setWeights,
-    setTimestamps,
-      warmupFirst:true,
-     method,
-      trainingNote:trainingNote.text,
-    trainingDecision:trainingNote.decision,
-    trainingNoteFreeText:trainingNote.freeText,
-      success:progressionCheck(d,{setWeights,setReps,weight:top,warmupFirst:true,method}),
-      up:method==="classic"&&top>old
-    });
-    if(!persist()){d.logs.shift();d.weight=old;state.setDrafts=previousDrafts;return}
-    alert(coachComparison(d,d.logs[0],d.logs[1]));
-    workout.index++;
-    if(workout.index>=workout.deviceIds.length)finishWorkout();
-    else showWorkoutStep();
-  };
+  bindMethodPicker(d,$("workoutSession"),"workoutTrainingSets","woRep","woWeight","workoutMethodCount","workoutMethodTarget","addWorkoutSet",()=>completeWorkoutDevice(d,true));
+  $("woSave").onclick=()=>completeWorkoutDevice(d);
   $("woSkip").onclick=()=>{
     workout.index++;
     if(workout.index>=workout.deviceIds.length)finishWorkout();
@@ -2002,9 +2072,11 @@ $("calendarBtn").onclick=openCalendar;
 $("closeCalendar").onclick=showHome;
 $("calPrev").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCalendar()};
 $("calNext").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCalendar()};
-$("timerPlus").onclick=()=>{timer.remaining+=30;if(timer.handle)timer.deadline+=30000;paintTimer()};
-$("timerRestart").onclick=()=>startRestTimer(timer.seconds,timer.label);
+$("timerPlus").onclick=()=>{if(timer.kind==="restPause")return;timer.remaining+=30;if(timer.handle){timer.deadline+=30000;keepTimerState()}paintTimer()};
+$("timerRestart").onclick=()=>startRestTimer(timer.seconds,timer.label,{kind:timer.kind,owner:timer.owner,nextIndex:timer.nextIndex,vibration:timer.vibration});
 $("timerSkip").onclick=stopRestTimer;
+$("timerCancel").onclick=stopRestTimer;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)timerTick()});
 
 $("aiAnalysisBtn").onclick=openAiAnalysis;
 $("openChatGPTBtn").onclick=openChatGPT;
@@ -2026,11 +2098,10 @@ $("importFile").onchange=e=>{
     try{
       const x=JSON.parse(r.result);
       if(Array.isArray(x.devices)){
-        state=x;
+        const previous=state;state=x;
+        try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){state=previous;alert("Backup konnte nicht gespeichert werden. Bisherige Daten bleiben erhalten.");return}
         await migrateLegacyPhotos();
-  // Zielbereiche werden dynamisch anhand der Gerätenamen angewendet. Keine historischen Daten überschreiben.
-        persist();
-        openOverview();
+        renderStats();openOverview();
       }
     }catch(e){
       alert("Backup ungültig.");
