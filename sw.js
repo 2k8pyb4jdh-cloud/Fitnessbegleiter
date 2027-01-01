@@ -1,4 +1,4 @@
-const CACHE = "fitness-v9-6-rest-pause-freie-wiederholungen";
+const CACHE = "fitness-v9-6-1-kalender";
 const ASSETS = [
   "./",
   "./index.html",
