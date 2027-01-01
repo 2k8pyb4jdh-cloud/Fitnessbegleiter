@@ -159,9 +159,9 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 .calDay.trained{background:#153b28;border-color:#22c55e}
 .calDay.trained:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#22c55e;bottom:5px;left:50%;transform:translateX(-50%)}
 .calDay.selected{outline:2px solid #fff}
-.calendarStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.calendarStats{margin:8px 0 14px}
 .calendarStat{background:#111827;border:1px solid #334155;border-radius:12px;padding:10px;text-align:center}
-.calendarStat b{display:block;font-size:20px}
+.calendarStat b{font-size:20px}.calendarStat{display:flex;align-items:center;justify-content:center;gap:8px}
 .dayTraining{margin-top:12px;padding:12px;border-radius:12px;background:#111827;border:1px solid #334155;line-height:1.55}
 .timerBar{position:fixed;left:12px;right:12px;bottom:78px;z-index:1500;background:#071018;border:1px solid #22c55e;border-radius:18px;padding:12px 14px;box-shadow:0 12px 30px #0009;display:none}
 .timerTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -249,7 +249,7 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <body>
 <main>
 <h1>Fitnessbegleiter 💪</h1>
-<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.6 – Rest-Pause</span></div>
+<div class="sub">Dein Training. Deine Geräte. Dein Fortschritt. <span style="font-size:11px">v9.6.1 – Kalender</span></div>
 <div class="stats"><div class="stat clickable" id="devicesStat" role="button" tabindex="0"><b id="stDevices">0</b><span class="small">Geräte</span></div><div class="stat"><b id="stLogs">0</b><span class="small">Einträge</span></div><div class="stat"><b id="stUps">0</b><span class="small">Steigerungen</span></div></div>
 <div class="card" id="mainOverview" style="display:none">
 <button class="secondary backBtn" id="closeMainOverview">← Zurück</button>
@@ -273,12 +273,10 @@ nav div{max-width:720px;margin:auto;display:flex;gap:8px}nav button{flex:1}
 <div id="calendarView" class="card" style="display:none">
   <button class="secondary backBtn" id="closeCalendar">← Zurück</button>
   <h2>📅 Trainingskalender</h2>
-  <div class="calendarStats">
-    <div class="calendarStat"><b id="calWeek">0</b><span class="small">diese Woche</span></div>
-    <div class="calendarStat"><b id="calMonth">0</b><span class="small">diesen Monat</span></div>
-    <div class="calendarStat"><b id="calStreak">0</b><span class="small">Serie (Tage)</span></div>
-  </div>
   <div class="calendarHead"><button class="secondary" id="calPrev">‹</button><div class="calendarTitle" id="calTitle"></div><button class="secondary" id="calNext">›</button></div>
+  <div class="calendarStats">
+    <div class="calendarStat" aria-live="polite"><b id="calMonth">0</b><span class="small">Trainingstage im angezeigten Monat</span></div>
+  </div>
   <div class="calendarGrid" id="calendarGrid"></div>
   <div id="calendarDayDetail" class="dayTraining small">Tippe auf einen markierten Trainingstag.</div>
   <details id="calendarPlanner" class="hiddenFolder"><summary><span>Training planen</span><b>›</b></summary><div class="hiddenFolderBody">  <div id="nextPlanCard" class="planCard"><h3>Training planen</h3><div id="nextPlanSummary" class="small"></div><div id="planConfigurator"></div><div id="nextPlanDevices"></div><div class="planActions"><button class="secondary" id="openPlanCalendar">Im Kalender anzeigen</button></div></div></div></details>
@@ -1556,37 +1554,26 @@ function startOfWeek(d){
   const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()), day=(x.getDay()+6)%7;
   x.setDate(x.getDate()-day); return x;
 }
-function streakCount(map){
-  let d=new Date(); d.setHours(0,0,0,0);
-  if(!map[dateKey(d)])d.setDate(d.getDate()-1);
-  let c=0;
-  while(map[dateKey(d)]){c++;d.setDate(d.getDate()-1)}
-  return c;
-}
 function openCalendar(){
   currentView="calendar"; workout.active=false; hideAllViews(); $("homeActions").style.display="none";
   $("calendarView").style.display="block"; renderNextPlan(); renderCalendar(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderCalendar(){
   const map=trainingDays(), now=new Date();
-  const ws=startOfWeek(now), we=new Date(ws); we.setDate(we.getDate()+7);
-  const week=new Set(), month=new Set();
-  Object.keys(map).forEach(k=>{
-    const d=new Date(k+"T12:00:00");
-    if(d>=ws&&d<we)week.add(k);
-    if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())month.add(k);
-  });
-  $("calWeek").textContent=week.size; $("calMonth").textContent=month.size; $("calStreak").textContent=streakCount(map);
   const y=calCursor.getFullYear(), mo=calCursor.getMonth();
   $("calTitle").textContent=new Date(y,mo,1).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
   const dows=["Mo","Di","Mi","Do","Fr","Sa","So"];
+  let trainedDays=0;
   let h=dows.map(x=>`<div class="calDow">${x}</div>`).join("");
   const first=(new Date(y,mo,1).getDay()+6)%7, days=new Date(y,mo+1,0).getDate(), today=dateKey(now);
   for(let i=0;i<first;i++)h+='<button class="calDay empty"></button>';
   for(let day=1;day<=days;day++){
     const k=`${y}-${String(mo+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    if(map[k])trainedDays++;
     h+=`<button class="calDay ${map[k]?"trained ":""}${plannedForKey(k)?"plannedDay ":""}${k===today?"today":""}" data-day="${k}">${day}</button>`;
   }
+  $("calMonth").textContent=trainedDays;
+  $("calendarDayDetail").textContent="Tippe auf einen markierten Trainingstag.";
   $("calendarGrid").innerHTML=h;
   $("calendarGrid").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>showCalendarDay(b.dataset.day,map));
 }
